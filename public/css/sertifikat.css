@@ -1,0 +1,99 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Helvetica', sans-serif;
+    width: 297mm;
+    height: 210mm;
+    position: relative;
+    background-color: #0f1e3d;
+}
+
+/* ===== Background gambar sertifikat (dikunci pas ukuran halaman) ===== */
+.bg-sertifikat {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 297mm;
+    height: 210mm;
+    z-index: 0;
+    display: block;
+}
+
+/* ===== Logo ===== */
+.logo {
+    position: absolute;
+    top: 18mm;
+    width: 20mm;
+    height: 20mm;
+    z-index: 10;
+}
+.logo-left  { left: 22mm; }
+.logo-right { right: 22mm; }
+.logo img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ===== Konten utama ===== */
+.content {
+    position: absolute;
+    top: 40mm;
+    left: 0; right: 0;
+    text-align: center;
+    z-index: 10;
+}
+
+.title {
+    font-size: 42px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: #ffffff;
+    margin-bottom: 10mm;
+}
+
+.intro {
+    font-size: 13px;
+    color: #e2e8f0;
+    margin-bottom: 8mm;
+}
+
+.nama {
+    font-size: 34px;
+    font-weight: bold;
+    color: #e2e8f0;
+    margin-bottom: 4mm;
+    text-transform: uppercase;
+}
+
+.garis {
+    width: 60mm;
+    height: 2px;
+    background-color: #e2e8f0;
+    margin: 0 auto 10mm auto;
+}
+
+.isi {
+    font-size: 13px;
+    color: #e2e8f0;
+    line-height: 1.8;
+    width: 190mm;
+    margin: 0 auto;
+}
+
+.isi strong { color: #ffffff; }
+
+/* ===== Tanda tangan ===== */
+.ttd-wrap {
+    position: absolute;
+    bottom: 28mm;
+    right: 30mm;
+    text-align: center;
+    width: 65mm;
+    z-index: 10;
+}
+.ttd-tanggal { font-size: 12px; color: #e2e8f0; margin-bottom: 18mm; }
+.ttd-nama { font-size: 12px; font-weight: bold; color: #ffffff; border-top: 1px solid #cbd5e1; padding-top: 3mm; }
+.ttd-jabatan { font-size: 10px; color: #cbd5e1; margin-top: 1mm; }
