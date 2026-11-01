@@ -9,6 +9,7 @@ class Pengajuan extends Model
     protected $fillable = [
         'mahasiswa_id',
         'bidang_id',
+        'kelompok_id',
         'nama_perusahaan',
         'alamat_perusahaan',
         'tanggal_mulai',
@@ -29,6 +30,11 @@ class Pengajuan extends Model
         return $this->belongsTo(Bidang::class);
     }
 
+    public function kelompok()
+    {
+        return $this->belongsTo(Kelompok::class);
+    }
+
     public function logbooks()
     {
         return $this->hasMany(Logbook::class);
@@ -36,6 +42,17 @@ class Pengajuan extends Model
 
     public function laporanMagang()
     {
-    return $this->hasOne(LaporanMagang::class);
+        return $this->hasOne(LaporanMagang::class);
+    }
+
+    public function isKelompok(): bool
+    {
+        return $this->kelompok_id !== null;
+    }
+
+    /** True jika pengajuan ini milik ketua kelompoknya. */
+    public function isKetua(): bool
+    {
+        return $this->kelompok !== null && $this->kelompok->ketua_id === $this->mahasiswa_id;
     }
 }

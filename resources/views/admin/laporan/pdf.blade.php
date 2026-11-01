@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Magang - SIMM</title>
+    <title>Laporan Magang SIMM</title>
     <style>
         body { font-family: sans-serif; font-size: 11px; }
         table { width: 100%; border-collapse: collapse; }

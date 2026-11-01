@@ -1,25 +1,40 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+@extends('layouts.guest')
+
+@section('title', 'Lupa Password SIMM')
+
+@section('content')
+<h1 class="mb-2 text-2xl font-semibold text-gray-800">Lupa Password?</h1>
+<p class="mb-6 text-sm text-gray-500">
+    Masukkan email yang terdaftar. Kami akan mengirim tautan untuk membuat password baru.
+</p>
+
+@if (session('status'))
+    <div class="alert-success mb-4">{{ session('status') }}</div>
+@endif
+
+@if ($errors->any())
+    <div class="alert-danger mb-4">
+        <ul class="list-inside list-disc space-y-0.5">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+<form method="POST" action="{{ route('password.email') }}">
+    @csrf
+
+    <div class="mb-6">
+        <label for="email" class="auth-label">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email') }}"
+               required autofocus placeholder="nama@email.com" class="auth-input">
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <button type="submit" class="auth-submit">Kirim Tautan Reset</button>
+</form>
 
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+<p class="mt-5 text-center text-sm text-gray-500">Ingat password Anda?
+    <a href="{{ route('login') }}" class="font-semibold text-blue-600 hover:text-blue-700">Kembali ke login</a>
+</p>
+@endsection

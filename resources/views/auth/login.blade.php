@@ -29,10 +29,14 @@
                required autofocus autocomplete="username" placeholder="nama@email.com" class="auth-input">
     </div>
 
-    <div class="mb-4">
+    <div class="mb-2">
         <label for="password" class="auth-label">Password</label>
         <input id="password" type="password" name="password"
                required autocomplete="current-password" placeholder="Masukkan password" class="auth-input">
+    </div>
+
+    <div class="mb-5 flex justify-end">
+        <a href="{{ route('password.request') }}" class="auth-link text-sm">Lupa password?</a>
     </div>
 
     <button type="submit" class="auth-submit">Masuk</button>

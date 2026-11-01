@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'Buat Laporan Magang - SIMM')
+@section('title', 'Buat Laporan Magang SIMM')
 
 @section('content')
 <div class="card mb-6">

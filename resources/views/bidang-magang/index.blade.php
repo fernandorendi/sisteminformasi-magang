@@ -12,15 +12,12 @@
     <header class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
             <a href="{{ route('landing') }}" class="flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 font-bold text-white">S</span>
+                <img src="{{ asset('images/logo-kominfo.png') }}" alt="Logo Kominfo" class="h-9 w-9 object-contain">
                 <span><strong class="block text-sm leading-none text-slate-800">SIMM</strong><small class="text-[11px] text-slate-400">Diskominfo Magetan</small></span>
             </a>
             <nav class="hidden items-center gap-8 text-sm font-medium text-gray-600 md:flex">
                 <a href="{{ route('landing') }}#beranda" class="hover:text-blue-500">Beranda</a>
-                <a href="{{ route('landing') }}#fitur" class="hover:text-blue-500">Fitur</a>
-                <a href="{{ route('landing') }}#alur" class="hover:text-blue-500">Alur Kerja</a>
                 <a href="{{ route('bidang-magang.index') }}" class="text-blue-500">Bidang Magang</a>
-                <a href="{{ route('landing') }}#testimoni" class="hover:text-blue-500">Testimoni</a>
             </nav>
             <div class="flex items-center gap-3">
                 @auth
@@ -49,8 +46,8 @@
             <form method="GET" action="{{ route('bidang-magang.index') }}" class="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div class="grid gap-4 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end">
                     <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Cari bidang</span><input type="search" name="q" value="{{ $search }}" placeholder="Contoh: teknologi" class="w-full rounded-xl border-slate-200 py-3 px-4 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100"></label>
-                    <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Tanggal mulai</span><input type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}" required class="w-full rounded-xl border-slate-200 py-3 px-4 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100"></label>
-                    <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Tanggal selesai</span><input type="date" name="tanggal_selesai" value="{{ $tanggalSelesai }}" required class="w-full rounded-xl border-slate-200 py-3 px-4 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100"></label>
+                    <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Tanggal mulai</span><input type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}" class="w-full rounded-xl border-slate-200 py-3 px-4 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100"></label>
+                    <label class="block"><span class="mb-2 block text-sm font-semibold text-slate-700">Tanggal selesai</span><input type="date" name="tanggal_selesai" value="{{ $tanggalSelesai }}" class="w-full rounded-xl border-slate-200 py-3 px-4 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100"></label>
                     <button type="submit" class="rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-600">Cari</button>
                 </div>
                 <p class="mt-3 text-xs text-slate-400">Pilih periode magang untuk melihat bidang yang masih memiliki slot pada tanggal tersebut.</p>

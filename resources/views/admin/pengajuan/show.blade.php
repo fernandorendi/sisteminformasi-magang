@@ -6,6 +6,16 @@
 <div class="card mb-6">
     <h2 class="page-title">Detail Pengajuan Magang</h2>
     <table class="detail-table">
+        <tr>
+            <th>Jenis Pendaftaran</th>
+            <td>
+                @if($pengajuan->isKelompok())
+                    Kelompok "{{ $pengajuan->kelompok->nama_kelompok }}" ({{ $pengajuan->kelompok->pengajuans->count() }} orang)
+                @else
+                    Individu
+                @endif
+            </td>
+        </tr>
         <tr><th>Nama Mahasiswa</th><td>{{ $pengajuan->mahasiswa->user->name ?? '-' }}</td></tr>
         <tr><th>NIM</th><td>{{ $pengajuan->mahasiswa->nim ?? '-' }}</td></tr>
         <tr><th>Program Studi</th><td>{{ $pengajuan->mahasiswa->prodi ?? '-' }}</td></tr>
@@ -53,10 +63,51 @@
         </tr>
         <tr><th>Catatan Admin</th><td>{{ $pengajuan->catatan_admin ?? '-' }}</td></tr>
     </table>
+
+    @if($pengajuan->isKelompok())
+        <h3 class="section-title">Anggota Kelompok</h3>
+        <div class="table-wrap">
+            <table class="table-base">
+                <thead>
+                    <tr class="table-head-row">
+                        <th class="table-th">No</th>
+                        <th class="table-th">Nama</th>
+                        <th class="table-th">NIM</th>
+                        <th class="table-th">Kampus</th>
+                        <th class="table-th">Peran</th>
+                        <th class="table-th">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="table-body">
+                    @foreach($pengajuan->kelompok->pengajuans as $anggota)
+                        <tr class="table-row">
+                            <td class="table-td">{{ $loop->iteration }}</td>
+                            <td class="table-td font-medium text-gray-800">{{ $anggota->mahasiswa->user->name ?? '-' }}</td>
+                            <td class="table-td">{{ $anggota->mahasiswa->nim ?? '-' }}</td>
+                            <td class="table-td">{{ $anggota->mahasiswa->kampus->nama_kampus ?? '-' }}</td>
+                            <td class="table-td">
+                                <span class="{{ $anggota->mahasiswa_id === $pengajuan->kelompok->ketua_id ? 'badge-blue' : 'badge-gray' }}">
+                                    {{ $anggota->mahasiswa_id === $pengajuan->kelompok->ketua_id ? 'Ketua' : 'Anggota' }}
+                                </span>
+                            </td>
+                            <td class="table-td">{{ ucfirst($anggota->status) }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 </div>
 
 <div class="card max-w-2xl">
     <h3 class="section-title mt-0">Update Status Pengajuan</h3>
+
+    @if($pengajuan->isKelompok())
+        <div class="mb-4 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">
+            Perubahan status ini berlaku untuk seluruh {{ $pengajuan->kelompok->pengajuans->count() }} anggota kelompok.
+            Saat diterima, kuota yang terpakai sebanyak jumlah anggota.
+        </div>
+    @endif
 
     <form action="{{ route('admin.pengajuan.update-status', $pengajuan) }}" method="POST">
         @csrf

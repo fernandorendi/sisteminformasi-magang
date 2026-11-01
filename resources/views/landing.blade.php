@@ -16,7 +16,7 @@
     <header class="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
             <div class="flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 font-bold text-white">S</span>
+                <img src="{{ asset('images/logo-kominfo.png') }}" alt="Logo Kominfo" class="h-9 w-9 object-contain">
                 <div>
                     <p class="text-sm font-bold leading-none text-gray-800">SIMM</p>
                     <p class="text-[11px] text-gray-400">Diskominfo Magetan</p>
@@ -25,15 +25,12 @@
 
             <nav class="hidden items-center gap-8 text-sm font-medium text-gray-600 md:flex">
                 <a href="#beranda" class="text-blue-500">Beranda</a>
-                <a href="#fitur" class="hover:text-blue-500">Fitur</a>
-                <a href="#alur" class="hover:text-blue-500">Alur Kerja</a>
-                <a href="{{ route('bidang-magang.index') }}" class="hover:text-blue-500">Bidang Magang</a>
-                <a href="#testimoni" class="hover:text-blue-500">Testimoni</a>
+                <a href="#bidang" class="hover:text-blue-500">Bidang Magang</a>
             </nav>
 
             <div class="flex items-center gap-3">
                 @auth
-                    <a href="{{ route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'mahasiswa.dashboard') }}"
+                    <a href="{{ route('dashboard') }}"
                        class="rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-600">
                         Ke Dashboard
                     </a>
@@ -67,173 +64,106 @@
                            class="rounded-lg bg-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 hover:bg-blue-600">
                             Daftar Sekarang
                         </a>
-                        <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-700 hover:text-blue-500">
-                            Sudah Punya Akun? Masuk →
-                        </a>
                     @else
-                        <a href="{{ route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'mahasiswa.dashboard') }}"
+                        <a href="{{ route('dashboard') }}"
                            class="rounded-lg bg-blue-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 hover:bg-blue-600">
                             Ke Dashboard Saya
                         </a>
                     @endguest
                 </div>
-
-                <div class="mt-3">
-                    <a href="#fitur" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-blue-500">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                        </svg>
-                        Jelajahi Fitur
-                    </a>
-                </div>
-            </div>
-
-            {{-- Ilustrasi sederhana pakai bentuk & ikon (tanpa aset gambar eksternal) --}}
-            <div class="relative flex justify-center">
-                <div class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-blue-100"></div>
-                <div class="absolute -bottom-8 -left-4 h-16 w-16 rounded-full bg-blue-50"></div>
-
-                <div class="relative w-full max-w-md rounded-3xl bg-blue-50 p-8 shadow-xl shadow-blue-100">
-                    <div class="mb-4 flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-600">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Pengajuan Diterima</p>
-                            <p class="text-xs text-gray-400">Dinas Kominfo Magetan</p>
-                        </div>
-                    </div>
-
-                    <div class="mb-4 flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Logbook Hari Ini</p>
-                            <p class="text-xs text-gray-400">Tersimpan otomatis</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Sertifikat Siap Diunduh</p>
-                            <p class="text-xs text-gray-400">Format PDF</p>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
 
-    {{-- ===== LAYANAN / FITUR ===== --}}
-    <section id="fitur" class="bg-white py-20">
+    {{-- ===== BIDANG MAGANG ===== --}}
+    <section id="bidang" class="bg-gray-50 py-20">
         <div class="mx-auto max-w-7xl px-6">
-            <div class="mb-12 text-center">
-                <h2 class="text-2xl font-bold text-gray-900 sm:text-3xl">
-                    Kami Menyediakan <span class="text-blue-500">Layanan Terbaik</span>
+
+            <div class="mb-10 text-center">
+                <p class="text-xs font-semibold uppercase tracking-widest text-blue-500">Peluang belajar di Diskominfo</p>
+                <h2 class="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+                    Bidang <span class="text-blue-500">Magang</span>
                 </h2>
                 <p class="mx-auto mt-2 max-w-xl text-sm text-gray-500">
-                    Semua kebutuhan administrasi magang, dari pengajuan hingga sertifikat, terintegrasi dalam satu sistem.
+                    Pilih bidang untuk melihat detail dan menentukan tanggal mulai magang
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-2xl border border-gray-100 p-6 shadow-sm transition hover:shadow-md">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-400 text-white">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                    </div>
-                    <h3 class="mb-1 font-semibold text-gray-800">Pengajuan Digital</h3>
-                    <p class="text-sm text-gray-500">Ajukan magang dan unggah KHS &amp; Surat Pengajuan langsung dari sistem, tanpa berkas fisik.</p>
+            {{-- Pencarian nama bidang (digeser ke bawah: mt-10) --}}
+            <form method="GET" action="{{ route('landing') }}#bidang"
+                  class="mx-auto mb-14 mt-10 flex max-w-2xl gap-3"
+                  style="margin-top: 2.5rem; margin-bottom: 3.5rem;">
+                <input type="search" name="q" value="{{ $search }}" placeholder="Cari bidang, contoh: teknologi"
+                       class="w-full rounded-xl border-gray-200 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100">
+                <button type="submit"
+                        class="rounded-xl bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-600">
+                    Cari
+                </button>
+                @if ($search)
+                    <a href="{{ route('landing') }}#bidang"
+                       class="rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-600 hover:bg-gray-100">Reset</a>
+                @endif
+            </form>
+
+            @if ($errors->any())
+                <div class="mb-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
                 </div>
+            @endif
 
-                <div class="rounded-2xl border border-gray-100 p-6 shadow-sm transition hover:shadow-md">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-green-500 text-white">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    </div>
-                    <h3 class="mb-1 font-semibold text-gray-800">Verifikasi Cepat</h3>
-                    <p class="text-sm text-gray-500">Admin meninjau pengajuan dengan status jelas: diajukan, diterima, ditolak, atau selesai.</p>
+            {{-- Daftar bidang yang masih buka --}}
+            @if ($bidangs->isEmpty())
+                <div class="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
+                    <h3 class="text-lg font-semibold text-gray-800">Belum ada bidang magang yang dibuka.</h3>
+                    <p class="mt-2 text-sm text-gray-500">Coba ubah kata pencarian atau kembali lagi nanti.</p>
                 </div>
+            @else
+                <div class="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($bidangs as $bidang)
+                        {{-- h-full + flex-col: semua kartu sama tinggi; efek hover-translate dihapus agar kartu tidak bergeser --}}
+                        <article class="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-8 shadow-sm transition hover:shadow-lg">
+                            {{-- Baris atas: nama instansi + status --}}
+                            <div class="flex items-center justify-between gap-4">
+                                <p class="text-sm text-gray-400">Diskominfo Magetan</p>
+                                <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold {{ $bidang->sisa_pendaftar > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }}">
+                                    {{ $bidang->sisa_pendaftar > 0 ? 'Dibuka' : 'Penuh' }}
+                                </span>
+                            </div>
 
-                <div class="rounded-2xl border border-gray-100 p-6 shadow-sm transition hover:shadow-md">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-500 text-white">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                    </div>
-                    <h3 class="mb-1 font-semibold text-gray-800">Logbook Harian</h3>
-                    <p class="text-sm text-gray-500">Kegiatan magang tercatat rapi setiap hari, memudahkan pemantauan progres.</p>
+                            {{-- Judul: leading-9 = jarak antarbaris lega, min-h menyamakan tinggi (2 baris) --}}
+                            <h3 class="mt-3 min-h-[4.5rem] text-xl font-semibold leading-9 text-gray-900">{{ $bidang->nama_bidang }}</h3>
+
+                            {{-- Deskripsi: flex-1 mendorong bagian bawah agar sejajar antar kartu --}}
+                            <p class="mt-2 flex-1 text-sm leading-7 text-gray-500">
+                                {{ $bidang->deskripsi ?: 'Informasi bidang magang akan segera diperbarui.' }}
+                            </p>
+
+                            {{-- Garis pemisah --}}
+                            <div class="mt-6 border-t border-gray-100"></div>
+
+                            <p class="mt-5 text-sm text-gray-400">
+                                Pendaftaran dibuka sampai :
+                                <span class="font-semibold text-red-500">{{ $bidang->tanggal_tutup->translatedFormat('d F Y') }}</span>
+                            </p>
+
+                            {{-- Kotak statistik --}}
+                            <div class="mt-4 grid grid-cols-3 divide-x divide-gray-100 rounded-xl border border-gray-100 bg-white py-4 text-center">
+                                <div><strong class="block text-lg text-gray-900">{{ $bidang->kuota }}</strong><span class="text-xs text-gray-400">Kuota</span></div>
+                                <div><strong class="block text-lg text-gray-900">{{ $bidang->pendaftar_count }}</strong><span class="text-xs text-gray-400">Diterima</span></div>
+                                <div><strong class="block text-lg text-blue-500">{{ $bidang->sisa_pendaftar }}</strong><span class="text-xs text-gray-400">Sisa</span></div>
+                            </div>
+
+                            {{-- Tombol penuh seperti referensi --}}
+                            <a href="{{ route('bidang-magang.show', $bidang) }}"
+                               class="mt-6 block rounded-xl bg-blue-500 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-600">
+                                Lihat Detail &amp; Pilih Tanggal <span aria-hidden="true">→</span>
+                            </a>
+                        </article>
+                    @endforeach
                 </div>
-
-                <div class="rounded-2xl border border-gray-100 p-6 shadow-sm transition hover:shadow-md">
-                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500 text-white">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v8m-6 0h6" /></svg>
-                    </div>
-                    <h3 class="mb-1 font-semibold text-gray-800">Laporan &amp; Sertifikat</h3>
-                    <p class="text-sm text-gray-500">Rekap data magang diunduh PDF/Excel, lengkap dengan sertifikat otomatis.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ===== ALUR KERJA / SOLUSI SEDERHANA ===== --}}
-    <section id="alur" class="bg-blue-50 py-20">
-        <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 lg:grid-cols-2">
-
-            <div class="order-2 flex justify-center lg:order-1">
-                <div class="flex h-72 w-72 items-center justify-center rounded-3xl bg-white shadow-xl sm:h-80 sm:w-80">
-                    <svg class="h-32 w-32 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                    </svg>
-                </div>
-            </div>
-
-            <div class="order-1 lg:order-2">
-                <h2 class="text-2xl font-bold text-gray-900 sm:text-3xl">
-                    Solusi <span class="text-blue-500">Sederhana!</span>
-                </h2>
-                <p class="mt-3 max-w-md text-sm text-gray-500">
-                    Kami memahami setiap mahasiswa punya kebutuhan berbeda. Karena itu alur magang di SIMM dibuat sesederhana mungkin.
-                </p>
-
-                <div class="mt-8 space-y-5">
-                    <div class="flex gap-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">1</span>
-                        <div>
-                            <h4 class="font-semibold text-gray-800">Ajukan Magang</h4>
-                            <p class="text-sm text-gray-500">Isi form, unggah KHS &amp; Surat Pengajuan.</p>
-                        </div>
-                    </div>
-                    <div class="flex gap-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">2</span>
-                        <div>
-                            <h4 class="font-semibold text-gray-800">Verifikasi Admin</h4>
-                            <p class="text-sm text-gray-500">Admin meninjau &amp; menentukan status pengajuan.</p>
-                        </div>
-                    </div>
-                    <div class="flex gap-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">3</span>
-                        <div>
-                            <h4 class="font-semibold text-gray-800">Isi Logbook</h4>
-                            <p class="text-sm text-gray-500">Catat kegiatan magang setiap hari secara online.</p>
-                        </div>
-                    </div>
-                    <div class="flex gap-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-bold text-white">4</span>
-                        <div>
-                            <h4 class="font-semibold text-gray-800">Unduh Sertifikat</h4>
-                            <p class="text-sm text-gray-500">Sertifikat tersedia otomatis setelah magang selesai.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-8 flex gap-4">
-                    @guest
-                        <a href="{{ route('register') }}" class="rounded-lg bg-blue-500 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-600">Daftar Sekarang</a>
-                        <a href="#fitur" class="rounded-lg border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-white">Pelajari Lebih Lanjut</a>
-                    @endguest
-                </div>
-            </div>
+            @endif
         </div>
     </section>
 
@@ -277,53 +207,6 @@
         </div>
     </section>
 
-    {{-- ===== TESTIMONI ===== --}}
-    <section id="testimoni" class="bg-gray-50 py-20">
-        <div class="mx-auto max-w-7xl px-6">
-            <div class="mb-12 text-center">
-                <h2 class="text-2xl font-bold text-gray-900 sm:text-3xl">
-                    Apa Kata <span class="text-blue-500">Mahasiswa</span>
-                </h2>
-                <p class="mt-2 text-sm text-gray-500">Pengalaman mahasiswa yang telah menyelesaikan magang di Diskominfo Magetan.</p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                <div class="rounded-2xl bg-white p-6 shadow-sm">
-                    <div class="mb-3 flex items-center gap-3">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">A</span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Aisyah N.</p>
-                            <p class="text-xs text-gray-400">Universitas Sebelas Maret</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-500">"Proses pengajuan sangat mudah, semua bisa dilakukan online tanpa harus bolak-balik ke kantor."</p>
-                </div>
-
-                <div class="rounded-2xl bg-white p-6 shadow-sm ring-2 ring-blue-500">
-                    <div class="mb-3 flex items-center gap-3">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">R</span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Renzio P.</p>
-                            <p class="text-xs text-gray-400">Universitas PGRI Madiun</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-500">"Logbook harian membantu saya lebih disiplin mencatat kegiatan magang setiap hari."</p>
-                </div>
-
-                <div class="rounded-2xl bg-white p-6 shadow-sm">
-                    <div class="mb-3 flex items-center gap-3">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">M</span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Mika S.</p>
-                            <p class="text-xs text-gray-400">Politeknik Negeri Madiun</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-500">"Sertifikat langsung bisa diunduh setelah magang selesai, tidak perlu menunggu lama."</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
     {{-- ===== CTA BANNER ===== --}}
     <section class="bg-white px-6 py-10">
         <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 rounded-2xl bg-blue-500 px-8 py-10 sm:flex-row">
@@ -336,7 +219,7 @@
                     Daftar Sekarang
                 </a>
             @else
-                <a href="{{ route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'mahasiswa.dashboard') }}"
+                <a href="{{ route('dashboard') }}"
                    class="shrink-0 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-blue-600 hover:bg-blue-50">
                     Ke Dashboard
                 </a>
@@ -349,7 +232,7 @@
         <div class="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-6 sm:grid-cols-4">
             <div class="col-span-2 sm:col-span-1">
                 <div class="mb-3 flex items-center gap-2">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-sm font-bold text-white">S</span>
+                    <img src="{{ asset('images/logo-kominfo.png') }}" alt="Logo Kominfo" class="h-8 w-8 object-contain">
                     <span class="font-bold text-gray-800">SIMM</span>
                 </div>
                 <p class="text-sm text-gray-500">Sistem Informasi Magang Diskominfo Kabupaten Magetan.</p>
@@ -359,8 +242,7 @@
                 <p class="mb-3 text-sm font-semibold text-gray-800">Tautan</p>
                 <ul class="space-y-2 text-sm text-gray-500">
                     <li><a href="#beranda" class="hover:text-blue-500">Beranda</a></li>
-                    <li><a href="#fitur" class="hover:text-blue-500">Fitur</a></li>
-                    <li><a href="#alur" class="hover:text-blue-500">Alur Kerja</a></li>
+                    <li><a href="#bidang" class="hover:text-blue-500">Bidang Magang</a></li>
                 </ul>
             </div>
 

@@ -41,6 +41,11 @@ class Bidang extends Model
         return $this->hasMany(Pengajuan::class);
     }
 
+    public function pembimbings()
+    {
+        return $this->hasMany(User::class, 'bidang_id')->where('role', 'pembimbing');
+    }
+
     public function getSisaKuotaAttribute(): int
     {
         return max((int) $this->kuota - (int) $this->jumlah_pendaftar, 0);

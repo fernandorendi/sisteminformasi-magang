@@ -1,39 +1,44 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+@extends('layouts.guest')
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+@section('title', 'Reset Password SIMM')
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+@section('content')
+<h1 class="mb-2 text-2xl font-semibold text-gray-800">Buat Password Baru</h1>
+<p class="mb-6 text-sm text-gray-500">Masukkan password baru untuk akun Anda (minimal 8 karakter).</p>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+@if ($errors->any())
+    <div class="alert-danger mb-4">
+        <ul class="list-inside list-disc space-y-0.5">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+<form method="POST" action="{{ route('password.store') }}">
+    @csrf
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
+    <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+    <div class="mb-4">
+        <label for="email" class="auth-label">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email', $request->email) }}"
+               required autocomplete="username" class="auth-input">
+    </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    <div class="mb-4">
+        <label for="password" class="auth-label">Password Baru</label>
+        <input id="password" type="password" name="password"
+               required autofocus autocomplete="new-password" placeholder="Buat password baru" class="auth-input">
+    </div>
+
+    <div class="mb-6">
+        <label for="password_confirmation" class="auth-label">Konfirmasi Password</label>
+        <input id="password_confirmation" type="password" name="password_confirmation"
+               required autocomplete="new-password" placeholder="Ulangi password baru" class="auth-input">
+    </div>
+
+    <button type="submit" class="auth-submit">Simpan Password Baru</button>
+</form>
+@endsection

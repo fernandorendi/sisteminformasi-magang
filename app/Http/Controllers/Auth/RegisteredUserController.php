@@ -46,16 +46,12 @@ class RegisteredUserController extends Controller
             'prodi' => null,
         ]);
 
+        // Mengirim email verifikasi (User sudah implements MustVerifyEmail)
         event(new Registered($user));
 
         Auth::login($user);
 
-        if (session()->has('pending_application')) {
-            return redirect()->route('mahasiswa.pengajuan.create')
-                ->with('info', 'Akun berhasil dibuat. Lengkapi profil Anda sebelum mengirim pengajuan.');
-        }
-
-        return redirect()->route('dashboard')
-            ->with('info', 'Selamat datang! Lengkapi profil Anda terlebih dahulu untuk melanjutkan pendaftaran magang.');
+        return redirect()->route('verification.notice')
+            ->with('info', 'Akun berhasil dibuat. Kami sudah mengirim tautan verifikasi ke ' . $user->email . '.');
     }
 }

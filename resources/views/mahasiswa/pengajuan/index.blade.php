@@ -10,6 +10,7 @@
             <thead>
                 <tr class="table-head-row">
                     <th class="table-th">No</th>
+                    <th class="table-th">Jenis</th>
                     <th class="table-th">Perusahaan</th>
                     <th class="table-th">Periode</th>
                     <th class="table-th">Status</th>
@@ -23,6 +24,16 @@
                 @forelse($pengajuans as $item)
                     <tr class="table-row">
                         <td class="table-td">{{ $loop->iteration }}</td>
+                        <td class="table-td">
+                            @if($item->isKelompok())
+                                <span class="badge-blue">Kelompok</span>
+                                <p class="mt-1 text-xs text-gray-400">
+                                    {{ $item->kelompok->nama_kelompok }} · {{ $item->isKetua() ? 'Ketua' : 'Anggota' }}
+                                </p>
+                            @else
+                                <span class="badge-gray">Individu</span>
+                            @endif
+                        </td>
                         <td class="table-td font-medium text-gray-800">{{ $item->nama_perusahaan }}</td>
                         <td class="table-td whitespace-nowrap">
                             {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
@@ -35,7 +46,7 @@
                         <td class="table-td">
                             <div class="flex justify-end gap-2">
                                 <a href="{{ route('mahasiswa.pengajuan.show', $item) }}" class="btn-action">Detail</a>
-                                @if($item->status === 'diajukan')
+                                @if($item->status === 'diajukan' && (! $item->isKelompok() || $item->isKetua()))
                                     <a href="{{ route('mahasiswa.pengajuan.edit', $item) }}" class="btn-action">Edit</a>
                                 @endif
                                 @if($item->status === 'selesai')
@@ -45,7 +56,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="table-empty">Belum ada pengajuan magang.</td></tr>
+                    <tr><td colspan="6" class="table-empty">Belum ada pengajuan magang.</td></tr>
                 @endforelse
             </tbody>
         </table>

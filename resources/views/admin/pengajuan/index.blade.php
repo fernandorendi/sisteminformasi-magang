@@ -15,6 +15,7 @@
                     <th class="table-th">No</th>
                     <th class="table-th">Nama Mahasiswa</th>
                     <th class="table-th">NIM</th>
+                    <th class="table-th">Jenis</th>
                     <th class="table-th">Bidang</th>
                     <th class="table-th">Perusahaan</th>
                     <th class="table-th">Periode</th>
@@ -33,9 +34,17 @@
                 @endphp
                 @forelse($pengajuans as $item)
                     <tr class="table-row">
-                        <td class="table-td">{{ $loop->iteration }}</td>
+                        <td class="table-td">{{ $pengajuans->firstItem() + $loop->index }}</td>
                         <td class="table-td font-medium text-gray-800">{{ $item->mahasiswa->user->name ?? '-' }}</td>
                         <td class="table-td">{{ $item->mahasiswa->nim ?? '-' }}</td>
+                        <td class="table-td">
+                            @if($item->isKelompok())
+                                <span class="badge-blue">Kelompok</span>
+                                <p class="mt-1 text-xs text-gray-400">{{ $item->kelompok->nama_kelompok }}</p>
+                            @else
+                                <span class="badge-gray">Individu</span>
+                            @endif
+                        </td>
                         <td class="table-td">{{ $item->bidang->nama_bidang ?? '-' }}</td>
                         <td class="table-td">{{ $item->nama_perusahaan }}</td>
                         <td class="table-td whitespace-nowrap text-gray-500">
@@ -53,7 +62,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="table-empty">Belum ada pengajuan magang.</td></tr>
+                    <tr><td colspan="9" class="table-empty">Belum ada pengajuan magang.</td></tr>
                 @endforelse
             </tbody>
         </table>

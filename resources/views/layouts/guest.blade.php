@@ -33,7 +33,7 @@
             <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
 
             <div class="relative z-10 flex flex-col items-center px-10 text-center">
-                <div class="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-2xl font-bold text-white">S</div>
+                <img src="{{ asset('images/logo-kominfo.png') }}" alt="Logo Kominfo" class="mb-6 h-24 w-24 object-contain">
                 <h1 class="mb-2 text-2xl font-semibold text-white">SIMM</h1>
                 <p class="max-w-xs text-sm text-gray-400">
                     Sistem Informasi Magang kelola pengajuan, verifikasi, logbook, dan sertifikat magang mahasiswa dalam satu platform.

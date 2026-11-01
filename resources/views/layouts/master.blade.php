@@ -21,7 +21,7 @@
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:w-20'"
         >
             <div class="flex items-center gap-2 px-6 py-6">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-500 font-bold text-white">S</span>
+                <img src="{{ asset('images/logo-kominfo.png') }}" alt="Logo Kominfo" class="h-9 w-9 object-contain">
                 <div x-show="sidebarOpen" x-cloak>
                     <p class="text-sm font-semibold text-gray-800">SIMM</p>
                     <p class="text-xs text-gray-400">Sistem Informasi Magang</p>
@@ -30,73 +30,57 @@
 
             @auth
             <nav class="flex-1 overflow-y-auto px-4 pb-6">
-                @if(auth()->user()->role === 'admin')
-                    <p class="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-gray-400" x-show="sidebarOpen">Menu Admin</p>
+                @if(in_array(auth()->user()->role, ['admin', 'super_admin', 'pembimbing']))
+                    @php
+                        $iconHome = 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6';
+                        $iconCheck = 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z';
+                        $iconDoc = 'M9 17h6m-6-4h6m-6-4h2M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z';
+                        $iconPencil = 'M11 5H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z';
+                        $iconChart = 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z';
+                        $iconUsers = 'M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-4-4';
+                        $iconBuilding = 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2M5 21H3m4-14h4m-4 4h4m-4 4h4';
+                        $iconList = 'M20 7h-9m9 5h-9m9 5h-9M4 7h1m-1 5h1m-1 5h1';
+
+                        $role = auth()->user()->role;
+
+                        $menuStaf = match ($role) {
+                            'super_admin' => [
+                                ['Dashboard', 'super-admin.dashboard', 'super-admin.dashboard', $iconHome],
+                                ['Manajemen User', 'super-admin.users.index', 'super-admin.users.*', $iconUsers],
+                                ['Data Kampus', 'super-admin.kampus.index', 'super-admin.kampus.*', $iconBuilding],
+                                ['Bidang Magang', 'super-admin.bidang.index', 'super-admin.bidang.*', $iconList],
+                            ],
+                            'pembimbing' => [
+                                ['Dashboard', 'pembimbing.dashboard', 'pembimbing.dashboard', $iconHome],
+                                ['Logbook Mahasiswa', 'pembimbing.logbook.index', 'pembimbing.logbook.*', $iconPencil],
+                                ['Verifikasi Laporan', 'pembimbing.laporan-magang.index', 'pembimbing.laporan-magang.*', $iconDoc],
+                            ],
+                            default => [
+                                ['Dashboard', 'admin.dashboard', 'admin.dashboard', $iconHome],
+                                ['Verifikasi Pengajuan', 'admin.pengajuan.index', 'admin.pengajuan.*', $iconCheck],
+                                ['Laporan', 'admin.laporan.index', 'admin.laporan.*', $iconChart],
+                            ],
+                        };
+
+                        $judulMenu = [
+                            'super_admin' => 'Menu Super Admin (TIK)',
+                            'pembimbing' => 'Menu Pembimbing',
+                            'admin' => 'Menu Admin (IKP)',
+                        ][$role] ?? 'Menu';
+                    @endphp
+
+                    <p class="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-gray-400" x-show="sidebarOpen">{{ $judulMenu }}</p>
                     <ul class="flex flex-col gap-1">
-                        <li>
-                            <a href="{{ route('admin.dashboard') }}" class="menu-item {{ request()->routeIs('admin.dashboard') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                </svg>
-                                <span x-show="sidebarOpen">Dashboard</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.kampus.index') }}" class="menu-item {{ request()->routeIs('admin.kampus.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2M5 21H3m4-14h4m-4 4h4m-4 4h4" />
-                                </svg>
-                                <span x-show="sidebarOpen">Data Kampus</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.bidang.index') }}" class="menu-item {{ request()->routeIs('admin.bidang.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7h-9m9 5h-9m9 5h-9M4 7h1m-1 5h1m-1 5h1" />
-                                </svg>
-                                <span x-show="sidebarOpen">Bidang Magang</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.users.index') }}" class="menu-item {{ request()->routeIs('admin.users.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-4-4" />
-                                </svg>
-                                <span x-show="sidebarOpen">Manajemen User</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.pengajuan.index') }}" class="menu-item {{ request()->routeIs('admin.pengajuan.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                <span x-show="sidebarOpen">Verifikasi Pengajuan</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.laporan.index') }}" class="menu-item {{ request()->routeIs('admin.laporan.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                                </svg>
-                                <span x-show="sidebarOpen">Laporan</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.laporan-magang.index') }}" class="menu-item {{ request()->routeIs('admin.laporan-magang.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17h6m-6-4h6m-6-4h2M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
-                                </svg>
-                                <span x-show="sidebarOpen">Verifikasi Laporan</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('admin.pesan.index') }}" class="menu-item {{ request()->routeIs('admin.pesan.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
-                                <span x-show="sidebarOpen">Pesan Masuk</span>
-                            </a>
-                        </li>
+                        @foreach($menuStaf as [$label, $routeName, $pattern, $iconPath])
+                            <li>
+                                <a href="{{ route($routeName) }}" class="menu-item {{ request()->routeIs($pattern) ? 'menu-item-active' : 'menu-item-inactive' }}">
+                                    <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $iconPath }}" />
+                                    </svg>
+                                    <span x-show="sidebarOpen">{{ $label }}</span>
+                                </a>
+                            </li>
+                        @endforeach
                     </ul>
                 @else
                     <p class="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-gray-400" x-show="sidebarOpen">Menu Mahasiswa</p>
@@ -139,14 +123,6 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17h6m-6-4h6m-6-4h2M7 3h7l5 5v11a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
                                 </svg>
                                 <span x-show="sidebarOpen">Laporan Magang</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('mahasiswa.pesan.create') }}" class="menu-item {{ request()->routeIs('mahasiswa.pesan.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
-                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
-                                <span x-show="sidebarOpen">Hubungi Admin</span>
                             </a>
                         </li>
                     </ul>
@@ -193,7 +169,7 @@
                     <div class="flex items-center gap-3">
                         <div class="text-right">
                             <p class="text-sm font-medium text-gray-700">{{ auth()->user()->name }}</p>
-                            <p class="text-xs text-gray-400">{{ ucfirst(auth()->user()->role) }}</p>
+                            <p class="text-xs text-gray-400">{{ ['super_admin' => 'Super Admin (TIK)', 'admin' => 'Admin (IKP)', 'pembimbing' => 'Pembimbing'][auth()->user()->role] ?? 'Mahasiswa' }}</p>
                         </div>
                         <div class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-600">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}

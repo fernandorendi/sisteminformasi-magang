@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'Dashboard Admin SIMM')
+@section('title', 'Dashboard Admin (IKP)')
 
 @section('content')
 <div class="stat-grid">

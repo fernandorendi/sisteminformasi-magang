@@ -8,6 +8,57 @@
     <form action="{{ route('mahasiswa.pengajuan.store') }}" method="POST" enctype="multipart/form-data" id="form-pengajuan">
         @csrf
 
+        {{-- ===== Jenis pendaftaran: Individu / Kelompok ===== --}}
+        <div x-data='{ tipe: @json(old("tipe", "individu")), anggota: @json(old("anggota_nim") ?: [""]), maks: {{ $maksAnggota }} }'>
+
+            <div class="form-group">
+                <label class="form-label">Jenis Pendaftaran</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm"
+                           :class="tipe === 'individu' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'">
+                        <input type="radio" name="tipe" value="individu" x-model="tipe">
+                        Individu
+                    </label>
+                    <label class="flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm"
+                           :class="tipe === 'kelompok' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600'">
+                        <input type="radio" name="tipe" value="kelompok" x-model="tipe">
+                        Kelompok
+                    </label>
+                </div>
+            </div>
+
+            <template x-if="tipe === 'kelompok'">
+                <div class="mb-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+                    <div class="form-group">
+                        <label class="form-label">Nama Kelompok</label>
+                        <input type="text" name="nama_kelompok" value="{{ old('nama_kelompok') }}"
+                               placeholder="" class="form-input">
+                    </div>
+
+                    <p class="form-label">NIM Anggota</p>
+
+                    <template x-for="(nim, i) in anggota" :key="i">
+                        <div class="mb-2 flex gap-2">
+                            <input type="text" name="anggota_nim[]" x-model="anggota[i]"
+                                   :placeholder="'NIM anggota ' + (i + 1)" class="form-input">
+                            <button type="button" class="btn-outline" x-show="anggota.length > 1"
+                                    @click="anggota.splice(i, 1)">Hapus</button>
+                        </div>
+                    </template>
+
+                    <button type="button" class="btn-outline mt-1 text-sm"
+                            x-show="anggota.length < maks" @click="anggota.push('')">
+                        + Tambah Anggota
+                    </button>
+
+                    <p class="mt-3 text-xs text-gray-500">
+                        Maksimal {{ $maksAnggota }} anggota selain ketua. Setiap anggota harus sudah memiliki akun SIMM
+                        dan sudah melengkapi profil (NIM). Setiap orang menempati 1 slot kuota.
+                    </p>
+                </div>
+            </template>
+        </div>
+
         <div class="form-group">
             <label class="form-label">Bidang Magang</label>
             <select name="bidang_id" id="bidang_id" class="form-select">
@@ -28,7 +79,7 @@
         <div id="status-bidang" class="mb-4 min-h-[1.5rem] text-sm"></div>
 
         <div class="form-group">
-            <label class="form-label">Nama Perusahaan / Instansi</label>
+            <label class="form-label">Nama Perusahaan</label>
             <input type="text" name="nama_perusahaan" value="{{ old('nama_perusahaan', 'Dinas Komunikasi dan Informatika Magetan') }}" class="form-input">
         </div>
 

@@ -9,19 +9,18 @@ use Illuminate\Http\RedirectResponse;
 
 class VerifyEmailController extends Controller
 {
-    /**
-     * Mark the authenticated user's email address as verified.
-     */
     public function __invoke(EmailVerificationRequest $request): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
-        }
-
-        if ($request->user()->markEmailAsVerified()) {
+        if (!$request->user()->hasVerifiedEmail() && $request->user()->markEmailAsVerified()) {
             event(new Verified($request->user()));
         }
 
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        if (session()->has('pending_application')) {
+            return redirect()->route('mahasiswa.pengajuan.create')
+                ->with('success', 'Email berhasil diverifikasi. Lanjutkan pengajuan magang Anda.');
+        }
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Email berhasil diverifikasi.');
     }
 }

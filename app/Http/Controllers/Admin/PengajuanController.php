@@ -13,13 +13,17 @@ class PengajuanController extends Controller
 {
     public function index()
     {
-        $pengajuans = Pengajuan::with('mahasiswa.user', 'bidang')->latest()->paginate(10);
+        $pengajuans = Pengajuan::with('mahasiswa.user', 'bidang', 'kelompok')->latest()->paginate(10);
         return view('admin.pengajuan.index', compact('pengajuans'));
     }
 
     public function show(Pengajuan $pengajuan)
     {
-        $pengajuan->load('mahasiswa.user', 'mahasiswa.kampus', 'bidang', 'logbooks');
+        $pengajuan->load(
+            'mahasiswa.user', 'mahasiswa.kampus', 'bidang', 'logbooks',
+            'kelompok.pengajuans.mahasiswa.user', 'kelompok.pengajuans.mahasiswa.kampus'
+        );
+
         return view('admin.pengajuan.show', compact('pengajuan'));
     }
 
@@ -33,28 +37,32 @@ class PengajuanController extends Controller
         DB::transaction(function () use ($validated, $pengajuan) {
             $bidang = $pengajuan->bidang()->lockForUpdate()->first();
 
+            // Satu keputusan berlaku untuk seluruh anggota kelompok
+            $semua = $pengajuan->kelompok_id
+                ? Pengajuan::where('kelompok_id', $pengajuan->kelompok_id)->lockForUpdate()->get()
+                : collect([$pengajuan]);
+
             $statusBaru = $validated['status'];
-            $statusLama = $pengajuan->status;
 
             // Hanya status 'diterima' yang menempati slot kuota.
-            $akanMenempatiKuota = $statusBaru === 'diterima';
-            $sudahMenempatiKuota = $statusLama === 'diterima';
+            // Cek kuota hanya untuk orang yang BARU akan menempati slot.
+            if ($bidang && $statusBaru === 'diterima') {
+                $akanMenempati = $semua->where('status', '!=', 'diterima')->count();
 
-            // Cek kuota HANYA jika perubahan ini akan MENAMBAH occupancy
-            // (dari status yang tidak menempati -> menjadi 'diterima').
-            if ($bidang && $akanMenempatiKuota && !$sudahMenempatiKuota) {
                 $jumlahDiterima = $bidang->pengajuans()
                     ->where('status', 'diterima')
                     ->count();
 
-                if ($jumlahDiterima >= $bidang->kuota) {
+                if ($akanMenempati > 0 && $jumlahDiterima + $akanMenempati > $bidang->kuota) {
+                    $sisa = max($bidang->kuota - $jumlahDiterima, 0);
                     throw ValidationException::withMessages([
-                        'status' => 'Tidak dapat mengubah status menjadi "Diterima". Kuota untuk bidang ' . $bidang->nama_bidang . ' sudah penuh.',
+                        'status' => 'Tidak dapat mengubah status menjadi "Diterima". Kuota bidang ' . $bidang->nama_bidang
+                            . ' tersisa ' . $sisa . ' tempat, sedangkan yang akan diterima ' . $akanMenempati . ' orang.',
                     ]);
                 }
             }
 
-            $pengajuan->update($validated);
+            Pengajuan::whereIn('id', $semua->pluck('id'))->update($validated);
 
             // Sinkronkan ulang jumlah pendaftar bidang terkait.
             if ($bidang) {
@@ -62,8 +70,14 @@ class PengajuanController extends Controller
             }
         });
 
+        $jumlah = $pengajuan->kelompok_id
+            ? Pengajuan::where('kelompok_id', $pengajuan->kelompok_id)->count()
+            : 1;
+
         return redirect()->route('admin.pengajuan.show', $pengajuan)
-            ->with('success', 'Status pengajuan berhasil diperbarui.');
+            ->with('success', $jumlah > 1
+                ? "Status pengajuan berhasil diperbarui untuk {$jumlah} anggota kelompok."
+                : 'Status pengajuan berhasil diperbarui.');
     }
 
     public function destroy(Pengajuan $pengajuan)

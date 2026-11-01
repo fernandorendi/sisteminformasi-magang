@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            SuperAdminSeeder::class,
             KampusSeeder::class,
             MahasiswaSeeder::class,
             BidangSeeder::class,
