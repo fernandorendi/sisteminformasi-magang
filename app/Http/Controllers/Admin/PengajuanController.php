@@ -13,7 +13,7 @@ class PengajuanController extends Controller
 {
     public function index()
     {
-        $pengajuans = Pengajuan::with('mahasiswa.user', 'bidang', 'kelompok')->latest()->paginate(10);
+        $pengajuans = Pengajuan::with('mahasiswa.user', 'bidang', 'kelompok.pengajuans')->latest()->paginate(10);
         return view('admin.pengajuan.index', compact('pengajuans'));
     }
 
@@ -78,6 +78,26 @@ class PengajuanController extends Controller
             ->with('success', $jumlah > 1
                 ? "Status pengajuan berhasil diperbarui untuk {$jumlah} anggota kelompok."
                 : 'Status pengajuan berhasil diperbarui.');
+    }
+
+    /** Admin memberi / mengubah nama kelompok (mahasiswa tidak bisa mengisi). */
+    public function updateNamaKelompok(Request $request, Pengajuan $pengajuan)
+    {
+        abort_unless($pengajuan->isKelompok(), 404, 'Pengajuan ini bukan pengajuan kelompok.');
+
+        $validated = $request->validate([
+            'nama_kelompok' => 'required|string|max:100',
+        ], [
+            'nama_kelompok.required' => 'Nama kelompok wajib diisi.',
+            'nama_kelompok.max' => 'Nama kelompok maksimal 100 karakter.',
+        ]);
+
+        $pengajuan->kelompok->update([
+            'nama_kelompok' => $validated['nama_kelompok'],
+        ]);
+
+        return redirect()->route('admin.pengajuan.show', $pengajuan)
+            ->with('success', 'Nama kelompok berhasil disimpan.');
     }
 
     public function destroy(Pengajuan $pengajuan)

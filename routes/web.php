@@ -1,16 +1,21 @@
 <?php
 
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PengajuanPublikController;
+use App\Http\Controllers\Admin\PengajuanPublikController as AdminPengajuanPublikController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\KampusController;
 use App\Http\Controllers\SuperAdmin\BidangController;
+use App\Http\Controllers\Admin\BidangController as AdminBidangController;
 use App\Http\Controllers\SuperAdmin\UserController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\PembimbingController;
 use App\Http\Controllers\Pembimbing\DashboardController as PembimbingDashboardController;
 use App\Http\Controllers\Pembimbing\LogbookController as PembimbingLogbookController;
 use App\Http\Controllers\Pembimbing\LaporanMagangController as PembimbingLaporanMagangController;
+use App\Http\Controllers\Pembimbing\MahasiswaBimbinganController;
 use App\Http\Controllers\Mahasiswa\MahasiswaController;
 use App\Http\Controllers\Mahasiswa\ProfilController;
 use App\Http\Controllers\Mahasiswa\PengajuanController as MhsPengajuanController;
@@ -33,6 +38,14 @@ Route::get('/bidang-magang', fn () => redirect()->to(route('landing') . '#bidang
     ->name('bidang-magang.index');
 Route::get('/bidang-magang/{bidang:slug}', [BidangMagangController::class, 'show'])->name('bidang-magang.show');
 Route::get('/bidang-magang/{bidang:slug}/ajukan', [BidangMagangController::class, 'apply'])->name('bidang-magang.apply');
+
+// Pengajuan magang langsung dari landing page (tanpa login) + cek status
+Route::post('/pengajuan-magang', [PengajuanPublikController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('pengajuan-publik.store');
+Route::post('/pengajuan-magang/cek-status', [PengajuanPublikController::class, 'cekStatus'])
+    ->middleware('throttle:15,1')
+    ->name('pengajuan-publik.cek-status');
 
 /*
 |--------------------------------------------------------------------------
@@ -65,16 +78,35 @@ Route::middleware(['auth', 'verified', 'role:super_admin'])->prefix('super-admin
 /*
 |--------------------------------------------------------------------------
 | ADMIN (Divisi IKP)
-| Dashboard, verifikasi pengajuan, laporan (rekap)
+| Dashboard, bidang magang, verifikasi pengajuan, laporan (rekap)
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+    // Bidang Magang (CRUD) — Admin juga dapat mengatur bidang
+    Route::resource('bidang', AdminBidangController::class);
+
     // Verifikasi & Approval Pengajuan Magang
     Route::get('/pengajuan', [AdminPengajuanController::class, 'index'])->name('pengajuan.index');
     Route::get('/pengajuan/{pengajuan}', [AdminPengajuanController::class, 'show'])->name('pengajuan.show');
     Route::put('/pengajuan/{pengajuan}/status', [AdminPengajuanController::class, 'updateStatus'])->name('pengajuan.update-status');
+
+    // Pengajuan dari landing page (tanpa login)
+    Route::get('/pengajuan-publik', [AdminPengajuanPublikController::class, 'index'])->name('pengajuan-publik.index');
+    Route::get('/pengajuan-publik/{pengajuanPublik}', [AdminPengajuanPublikController::class, 'show'])->name('pengajuan-publik.show');
+    Route::put('/pengajuan-publik/{pengajuanPublik}/status', [AdminPengajuanPublikController::class, 'updateStatus'])->name('pengajuan-publik.update-status');
+    Route::get('/pengajuan-publik/{pengajuanPublik}/berkas/{jenis}', [AdminPengajuanPublikController::class, 'berkas'])
+        ->whereIn('jenis', ['khs', 'surat'])->name('pengajuan-publik.berkas');
+    Route::get('/pengajuan-publik/{pengajuanPublik}/anggota/{index}/khs', [AdminPengajuanPublikController::class, 'berkasAnggota'])
+        ->whereNumber('index')->name('pengajuan-publik.berkas-anggota');
+
+    // Pemberian nama kelompok (diisi admin)
+    Route::put('/pengajuan/{pengajuan}/nama-kelompok', [AdminPengajuanController::class, 'updateNamaKelompok'])->name('pengajuan.update-nama-kelompok');
+
+    // Penentuan Pembimbing Mahasiswa (sesuai bidang, menunggu persetujuan pembimbing)
+    Route::get('/pembimbing', [PembimbingController::class, 'index'])->name('pembimbing.index');
+    Route::put('/pembimbing/{pengajuan}', [PembimbingController::class, 'update'])->name('pembimbing.update');
 
     // Laporan & Rekapitulasi (Export PDF/Excel)
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
@@ -85,14 +117,21 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
 /*
 |--------------------------------------------------------------------------
 | PEMBIMBING (per bidang/divisi)
-| Dashboard, logbook mahasiswa, verifikasi laporan magang
+| Dashboard, persetujuan mahasiswa bimbingan, logbook, verifikasi laporan
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'verified', 'role:pembimbing'])->prefix('pembimbing')->name('pembimbing.')->group(function () {
     Route::get('/dashboard', [PembimbingDashboardController::class, 'index'])->name('dashboard');
 
-    // Melihat Logbook Mahasiswa bimbingan (hanya baca)
+    // Persetujuan mahasiswa yang akan dibimbing
+    Route::get('/mahasiswa-bimbingan', [MahasiswaBimbinganController::class, 'index'])->name('mahasiswa-bimbingan.index');
+    Route::put('/mahasiswa-bimbingan/{pengajuan}', [MahasiswaBimbinganController::class, 'update'])->name('mahasiswa-bimbingan.update');
+
+    // Verifikasi Logbook Mahasiswa bimbingan
     Route::get('/logbook', [PembimbingLogbookController::class, 'index'])->name('logbook.index');
+    Route::get('/logbook/mahasiswa/{pengajuan}', [PembimbingLogbookController::class, 'mahasiswa'])->name('logbook.mahasiswa');
+    Route::get('/logbook/{logbook}', [PembimbingLogbookController::class, 'show'])->name('logbook.show');
+    Route::put('/logbook/{logbook}/status', [PembimbingLogbookController::class, 'updateStatus'])->name('logbook.update-status');
 
     // Verifikasi Laporan Magang
     Route::get('/laporan-magang', [PembimbingLaporanMagangController::class, 'index'])->name('laporan-magang.index');
@@ -103,7 +142,7 @@ Route::middleware(['auth', 'verified', 'role:pembimbing'])->prefix('pembimbing')
 /*
 |--------------------------------------------------------------------------
 | MAHASISWA
-| Dashboard, pengajuan magang, logbook harian, laporan magang, cetak sertifikat
+| Dashboard, pengajuan magang, logbook harian, laporan magang, sertifikat
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'verified', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
@@ -114,7 +153,12 @@ Route::middleware(['auth', 'verified', 'role:mahasiswa'])->prefix('mahasiswa')->
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
     // Form Pengajuan Magang & Upload Dokumen
+    // (cek-anggota harus di atas resource agar tidak dianggap {pengajuan})
+    Route::get('/pengajuan/cek-anggota', [MhsPengajuanController::class, 'cekAnggota'])->name('pengajuan.cek-anggota');
     Route::resource('pengajuan', MhsPengajuanController::class)->except(['destroy']);
+
+    // Rekap Logbook (PDF + gambar bukti)
+    Route::get('/logbook-rekap', [LogbookController::class, 'rekapPdf'])->name('logbook.rekap');
 
     // Logbook Kegiatan Harian (CRUD)
     Route::resource('logbook', LogbookController::class);

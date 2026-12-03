@@ -41,6 +41,12 @@ class Bidang extends Model
         return $this->hasMany(Pengajuan::class);
     }
 
+    /** Seksi / subbagian yang berada di bawah bidang ini. */
+    public function seksis()
+    {
+        return $this->hasMany(Seksi::class)->orderBy('id');
+    }
+
     public function pembimbings()
     {
         return $this->hasMany(User::class, 'bidang_id')->where('role', 'pembimbing');

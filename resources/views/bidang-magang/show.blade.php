@@ -99,13 +99,13 @@
                     <label class="block">
                         <span class="mb-2 block text-sm font-semibold text-slate-700">Tanggal mulai</span>
                         <input id="tanggal_mulai" type="date" name="tanggal_mulai" value="{{ $tanggalMulai }}"
-                               min="{{ today()->toDateString() }}" required
+                               required
                                class="w-full rounded-xl border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100">
                     </label>
                     <label class="block">
                         <span class="mb-2 block text-sm font-semibold text-slate-700">Tanggal selesai</span>
                         <input id="tanggal_selesai" type="date" name="tanggal_selesai" value="{{ $tanggalSelesai }}"
-                               min="{{ $tanggalMulai ?: today()->toDateString() }}" required
+                               min="{{ $tanggalMulai }}" required
                                class="w-full rounded-xl border-slate-200 px-4 py-3 text-sm shadow-sm outline-none focus:border-blue-400 focus:ring-blue-100">
                     </label>
 

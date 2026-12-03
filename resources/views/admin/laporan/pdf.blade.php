@@ -22,7 +22,6 @@
                 <th>NIM</th>
                 <th>Kampus</th>
                 <th>Bidang</th>
-                <th>Perusahaan</th>
                 <th>Periode</th>
                 <th>Status</th>
             </tr>
@@ -35,7 +34,6 @@
                     <td>{{ $item->mahasiswa->nim ?? '-' }}</td>
                     <td>{{ $item->mahasiswa->kampus->nama_kampus ?? '-' }}</td>
                     <td>{{ $item->bidang->nama_bidang ?? '-' }}</td>
-                    <td>{{ $item->nama_perusahaan }}</td>
                     <td>
                         {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
                         s/d
@@ -45,7 +43,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8">Tidak ada data.</td>
+                    <td colspan="7">Tidak ada data.</td>
                 </tr>
             @endforelse
         </tbody>

@@ -14,18 +14,24 @@
 <div class="card max-w-2xl">
     <h3 class="section-title mt-0">Lengkapi Data Mahasiswa</h3>
 
+    <p class="mb-4 rounded-lg bg-blue-50 px-4 py-3 text-sm text-blue-700">
+        Jika Anda mengajukan magang lewat beranda, isi <strong>NIM</strong> dan <strong>Kampus</strong>
+        persis seperti yang Anda tulis saat mengajukan, agar pengajuan Anda otomatis tersambung ke akun ini.
+    </p>
+
     <form action="{{ route('mahasiswa.profil.update') }}" method="POST">
         @csrf
         @method('PUT')
 
         <div class="form-group">
             <label class="form-label">NIM</label>
-            <input type="text" name="nim" value="{{ old('nim', $mahasiswa->nim ?? '') }}" class="form-input">
+            <input type="text" name="nim" value="{{ old('nim', $mahasiswa->nim ?? '') }}"
+                   class="form-input @error('nim') border-red-400 @enderror">
         </div>
 
         <div class="form-group">
             <label class="form-label">Kampus</label>
-            <select name="kampus_id" class="form-select">
+            <select name="kampus_id" class="form-select @error('kampus_id') border-red-400 @enderror">
                 <option value="">-- Pilih Kampus --</option>
                 @foreach($kampus as $item)
                     <option value="{{ $item->id }}" {{ old('kampus_id', $mahasiswa->kampus_id ?? '') == $item->id ? 'selected' : '' }}>

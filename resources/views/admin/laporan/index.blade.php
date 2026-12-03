@@ -122,7 +122,6 @@
                     <th class="table-th">NIM</th>
                     <th class="table-th">Kampus</th>
                     <th class="table-th">Bidang</th>
-                    <th class="table-th">Perusahaan</th>
                     <th class="table-th">Periode</th>
                     <th class="table-th">Status</th>
                 </tr>
@@ -138,7 +137,6 @@
                         <td class="table-td">{{ $item->mahasiswa->nim ?? '-' }}</td>
                         <td class="table-td">{{ $item->mahasiswa->kampus->nama_kampus ?? '-' }}</td>
                         <td class="table-td">{{ $item->bidang->nama_bidang ?? '-' }}</td>
-                        <td class="table-td">{{ $item->nama_perusahaan }}</td>
                         <td class="table-td whitespace-nowrap">
                             {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
                             s/d
@@ -149,7 +147,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="table-empty">Tidak ada data yang cocok dengan pencarian.</td></tr>
+                    <tr><td colspan="7" class="table-empty">Tidak ada data yang cocok dengan pencarian.</td></tr>
                 @endforelse
             </tbody>
         </table>

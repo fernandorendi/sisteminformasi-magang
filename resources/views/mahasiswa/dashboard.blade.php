@@ -22,14 +22,14 @@
         <table class="table-base">
             <thead>
                 <tr class="table-head-row">
-                    <th class="table-th">Perusahaan</th>
+                    <th class="table-th">Bidang</th>
                     <th class="table-th">Status</th>
                 </tr>
             </thead>
             <tbody class="table-body">
                 @forelse($pengajuans ?? [] as $p)
                     <tr class="table-row">
-                        <td class="table-td">{{ $p->nama_perusahaan }}</td>
+                        <td class="table-td">{{ $p->bidang->nama_bidang ?? '-' }}</td>
                         <td class="table-td">{{ ucfirst($p->status) }}</td>
                     </tr>
                 @empty

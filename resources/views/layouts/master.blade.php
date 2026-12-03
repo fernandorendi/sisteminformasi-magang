@@ -52,12 +52,16 @@
                             ],
                             'pembimbing' => [
                                 ['Dashboard', 'pembimbing.dashboard', 'pembimbing.dashboard', $iconHome],
+                                ['Mahasiswa Bimbingan', 'pembimbing.mahasiswa-bimbingan.index', 'pembimbing.mahasiswa-bimbingan.*', $iconUsers],
                                 ['Logbook Mahasiswa', 'pembimbing.logbook.index', 'pembimbing.logbook.*', $iconPencil],
                                 ['Verifikasi Laporan', 'pembimbing.laporan-magang.index', 'pembimbing.laporan-magang.*', $iconDoc],
                             ],
                             default => [
                                 ['Dashboard', 'admin.dashboard', 'admin.dashboard', $iconHome],
                                 ['Verifikasi Pengajuan', 'admin.pengajuan.index', 'admin.pengajuan.*', $iconCheck],
+                                ['Pengajuan Landing Page', 'admin.pengajuan-publik.index', 'admin.pengajuan-publik.*', $iconDoc],
+                                ['Bidang Magang', 'admin.bidang.index', 'admin.bidang.*', $iconList],
+                                ['Pembimbing Mahasiswa', 'admin.pembimbing.index', 'admin.pembimbing.*', $iconUsers],
                                 ['Laporan', 'admin.laporan.index', 'admin.laporan.*', $iconChart],
                             ],
                         };
@@ -83,6 +87,10 @@
                         @endforeach
                     </ul>
                 @else
+                    @php
+                        $menuPengajuanAktif = request()->routeIs('mahasiswa.pengajuan.*');
+                    @endphp
+
                     <p class="mb-3 px-2 text-xs font-semibold uppercase tracking-wide text-gray-400" x-show="sidebarOpen">Menu Mahasiswa</p>
                     <ul class="flex flex-col gap-1">
                         <li>
@@ -102,7 +110,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('mahasiswa.pengajuan.index') }}" class="menu-item {{ request()->routeIs('mahasiswa.pengajuan.*') ? 'menu-item-active' : 'menu-item-inactive' }}">
+                            <a href="{{ route('mahasiswa.pengajuan.index') }}" class="menu-item {{ $menuPengajuanAktif ? 'menu-item-active' : 'menu-item-inactive' }}">
                                 <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>

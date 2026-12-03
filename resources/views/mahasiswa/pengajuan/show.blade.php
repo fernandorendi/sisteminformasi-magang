@@ -11,7 +11,7 @@
             <th>Jenis Pendaftaran</th>
             <td>
                 @if($pengajuan->isKelompok())
-                    Kelompok "{{ $pengajuan->kelompok->nama_kelompok }}"
+                    Kelompok{{ $pengajuan->kelompok->nama_kelompok ? ' ' . $pengajuan->kelompok->nama_kelompok : '' }}
                     ({{ $pengajuan->isKetua() ? 'Anda sebagai Ketua' : 'Anda sebagai Anggota' }})
                 @else
                     Individu
@@ -23,7 +23,7 @@
             <th>Pembimbing Bidang</th>
             <td>{{ $pengajuan->bidang?->pembimbings->pluck('name')->implode(', ') ?: 'Belum ditentukan' }}</td>
         </tr>
-        <tr><th>Nama Perusahaan</th><td>{{ $pengajuan->nama_perusahaan }}</td></tr>
+        <tr><th>Pembimbing</th><td>{{ $pengajuan->pembimbing->name ?? 'Belum ditentukan' }}</td></tr>
         <tr><th>Alamat Perusahaan</th><td>{{ $pengajuan->alamat_perusahaan ?? '-' }}</td></tr>
         <tr>
             <th>Periode Magang</th>

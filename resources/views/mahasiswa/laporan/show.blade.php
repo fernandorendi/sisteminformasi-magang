@@ -9,7 +9,6 @@
     <table class="detail-table">
         <tr><th>Judul</th><td>{{ $laporan->judul }}</td></tr>
         <tr><th>Bidang</th><td>{{ $laporan->pengajuan->bidang->nama_bidang ?? '-' }}</td></tr>
-        <tr><th>Perusahaan</th><td>{{ $laporan->pengajuan->nama_perusahaan }}</td></tr>
         <tr><th>Ringkasan Kegiatan</th><td>{{ $laporan->ringkasan_kegiatan }}</td></tr>
         <tr>
             <th>File Laporan</th>

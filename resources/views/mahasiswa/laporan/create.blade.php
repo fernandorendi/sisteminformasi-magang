@@ -6,7 +6,6 @@
 <div class="card mb-6">
     <table class="detail-table">
         <tr><th>Bidang</th><td>{{ $pengajuan->bidang->nama_bidang ?? '-' }}</td></tr>
-        <tr><th>Perusahaan</th><td>{{ $pengajuan->nama_perusahaan }}</td></tr>
         <tr>
             <th>Periode</th>
             <td>

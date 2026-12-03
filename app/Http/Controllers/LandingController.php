@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bidang;
+use App\Models\Kampus;
+use App\Models\PengajuanPublik;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -38,9 +40,26 @@ class LandingController extends Controller
             $bidang->sisa_pendaftar = max($bidang->kuota - $bidang->pendaftar_count, 0);
         });
 
+        // Data untuk form pengajuan di landing page
+        $bidangForm = Bidang::query()
+            ->whereDate('tanggal_buka', '<=', today())
+            ->whereDate('tanggal_tutup', '>=', today())
+            ->orderBy('nama_bidang')
+            ->get();
+
+        $kampusList = Kampus::orderBy('nama_kampus')->get(['id', 'nama_kampus']);
+
+        // Hasil cek status (diisi setelah user menekan "Cek Status")
+        $hasilStatus = session('hasil_status')
+            ? PengajuanPublik::with('bidang')->find(session('hasil_status'))
+            : null;
+
         return view('landing', [
             'bidangs' => $bidangs,
             'search' => $request->string('q')->toString(),
+            'bidangForm' => $bidangForm,
+            'kampusList' => $kampusList,
+            'hasilStatus' => $hasilStatus,
         ]);
     }
 

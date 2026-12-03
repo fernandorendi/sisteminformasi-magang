@@ -11,10 +11,9 @@ class LaporanMagangController extends Controller
 {
     public function index()
     {
-        $bidangId = $this->bidangId();
-
         $laporans = LaporanMagang::with('mahasiswa.user', 'pengajuan.bidang')
-            ->whereHas('pengajuan', fn ($q) => $q->where('bidang_id', $bidangId))
+            // Hanya laporan mahasiswa yang pembimbingnya adalah akun ini
+            ->whereHas('pengajuan', fn ($q) => $q->where('pembimbing_id', Auth::id()))
             ->latest()
             ->paginate(10);
 
@@ -23,7 +22,7 @@ class LaporanMagangController extends Controller
 
     public function show(LaporanMagang $laporan)
     {
-        $this->authorizeBidang($laporan);
+        $this->authorizePembimbing($laporan);
 
         $laporan->load('mahasiswa.user', 'mahasiswa.kampus', 'pengajuan.bidang');
 
@@ -32,7 +31,7 @@ class LaporanMagangController extends Controller
 
     public function updateStatus(Request $request, LaporanMagang $laporan)
     {
-        $this->authorizeBidang($laporan);
+        $this->authorizePembimbing($laporan);
 
         $validated = $request->validate([
             'status' => 'required|in:diajukan,disetujui,revisi',
@@ -45,24 +44,15 @@ class LaporanMagangController extends Controller
             ->with('success', 'Status laporan berhasil diperbarui.');
     }
 
-    private function bidangId(): int
-    {
-        $id = Auth::user()->bidang_id;
-
-        abort_if(!$id, 403, 'Akun pembimbing belum ditempatkan pada bidang. Hubungi Super Admin.');
-
-        return (int) $id;
-    }
-
-    /** Pembimbing hanya boleh membuka laporan dari bidangnya sendiri. */
-    private function authorizeBidang(LaporanMagang $laporan): void
+    /** Pembimbing hanya boleh membuka laporan mahasiswa yang ditetapkan padanya. */
+    private function authorizePembimbing(LaporanMagang $laporan): void
     {
         $laporan->loadMissing('pengajuan');
 
         abort_unless(
-            $laporan->pengajuan && (int) $laporan->pengajuan->bidang_id === $this->bidangId(),
+            $laporan->pengajuan && (int) $laporan->pengajuan->pembimbing_id === (int) Auth::id(),
             403,
-            'Laporan ini bukan dari bidang yang Anda bimbing.'
+            'Laporan ini bukan dari mahasiswa yang Anda bimbing.'
         );
     }
 }

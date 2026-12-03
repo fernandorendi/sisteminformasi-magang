@@ -1,26 +1,36 @@
 @extends('layouts.master')
 
-@section('title', 'Logbook Mahasiswa SIMM')
+@section('title', 'Verifikasi Logbook Mahasiswa SIMM')
 
 @section('content')
 <div class="card">
-    <h2 class="page-title">Logbook Mahasiswa</h2>
+    <h2 class="page-title">Verifikasi Logbook Mahasiswa</h2>
 
-    {{-- Pencarian nama mahasiswa --}}
-    <form method="GET" action="{{ route('pembimbing.logbook.index') }}" class="mb-5 flex flex-wrap items-center gap-3">
-        <div class="search-wrap">
-            <svg class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-            </svg>
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama mahasiswa" class="search-input">
+    {{-- Ringkasan jumlah per status --}}
+    <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
+        <a href="{{ route('pembimbing.logbook.index', ['status' => 'menunggu']) }}" class="badge-yellow">Menunggu: {{ $jumlah['menunggu'] ?? 0 }}</a>
+        <a href="{{ route('pembimbing.logbook.index', ['status' => 'disetujui']) }}" class="badge-green">Disetujui: {{ $jumlah['disetujui'] ?? 0 }}</a>
+        <a href="{{ route('pembimbing.logbook.index', ['status' => 'revisi']) }}" class="badge-red">Revisi: {{ $jumlah['revisi'] ?? 0 }}</a>
+    </div>
+
+    {{-- Pencarian nama mahasiswa + filter status --}}
+    <x-filter-bar :action="route('pembimbing.logbook.index')" name="q" placeholder="Cari nama mahasiswa">
+        <div class="filter-row">
+            <label>Status</label>
+            <div class="filter-control">
+                <select name="status">
+                    <option value="">Semua Status</option>
+                    <option value="menunggu" {{ request('status') === 'menunggu' ? 'selected' : '' }}>Menunggu</option>
+                    <option value="disetujui" {{ request('status') === 'disetujui' ? 'selected' : '' }}>Disetujui</option>
+                    <option value="revisi" {{ request('status') === 'revisi' ? 'selected' : '' }}>Revisi</option>
+                </select>
+            </div>
         </div>
+    </x-filter-bar>
 
-        <button type="submit" class="btn-primary">Cari</button>
-
-        @if(request()->filled('q'))
-            <a href="{{ route('pembimbing.logbook.index') }}" class="btn-outline">Reset</a>
-        @endif
-    </form>
+    @if(request()->filled('q') || request()->filled('status'))
+        <p class="filter-result-info">Menampilkan {{ $pengajuans->total() }} hasil sesuai pencarian/filter.</p>
+    @endif
 
     <div class="table-wrap">
         <table class="table-base">
@@ -31,35 +41,55 @@
                     <th class="table-th">NIM</th>
                     <th class="table-th">Kampus</th>
                     <th class="table-th">Bidang</th>
-                    <th class="table-th">Tanggal</th>
-                    <th class="table-th">Kegiatan</th>
-                    <th class="table-th">Bukti</th>
+                    <th class="table-th">Total Logbook</th>
+                    <th class="table-th">Menunggu</th>
+                    <th class="table-th">Disetujui</th>
+                    <th class="table-th">Revisi</th>
+                    <th class="table-th">Logbook Terakhir</th>
+                    <th class="table-th text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody class="table-body">
-                @forelse($logbooks as $item)
-                    @php($mhs = $item->pengajuan->mahasiswa ?? null)
+                @forelse($pengajuans as $item)
+                    @php($mhs = $item->mahasiswa)
                     <tr class="table-row">
-                        <td class="table-td">{{ $logbooks->firstItem() + $loop->index }}</td>
+                        <td class="table-td">{{ $pengajuans->firstItem() + $loop->index }}</td>
                         <td class="table-td font-medium text-gray-800">{{ $mhs->user->name ?? '-' }}</td>
                         <td class="table-td">{{ $mhs->nim ?? '-' }}</td>
                         <td class="table-td">{{ $mhs->kampus->nama_kampus ?? '-' }}</td>
-                        <td class="table-td">{{ $item->pengajuan->bidang->nama_bidang ?? '-' }}</td>
-                        <td class="table-td whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
-                        <td class="table-td">{{ $item->kegiatan }}</td>
+                        <td class="table-td">{{ $item->bidang->nama_bidang ?? '-' }}</td>
+                        <td class="table-td">{{ $item->logbooks_count }}</td>
                         <td class="table-td">
-                            @if($item->file_bukti)
-                                <a href="{{ asset('storage/' . $item->file_bukti) }}" target="_blank" class="link-inline">Lihat</a>
-                            @else - @endif
+                            @if($item->menunggu_count > 0)
+                                <span class="badge-yellow">{{ $item->menunggu_count }}</span>
+                            @else
+                                0
+                            @endif
+                        </td>
+                        <td class="table-td">{{ $item->disetujui_count }}</td>
+                        <td class="table-td">
+                            @if($item->revisi_count > 0)
+                                <span class="badge-red">{{ $item->revisi_count }}</span>
+                            @else
+                                0
+                            @endif
+                        </td>
+                        <td class="table-td whitespace-nowrap">
+                            {{ $item->logbooks_max_tanggal ? \Carbon\Carbon::parse($item->logbooks_max_tanggal)->translatedFormat('d F Y') : '-' }}
+                        </td>
+                        <td class="table-td">
+                            <div class="flex justify-end gap-2">
+                                <a href="{{ route('pembimbing.logbook.mahasiswa', $item) }}" class="btn-action">Lihat Logbook</a>
+                            </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="table-empty">Belum ada logbook dari mahasiswa bimbingan Anda.</td></tr>
+                    <tr><td colspan="11" class="table-empty">Belum ada logbook dari mahasiswa bimbingan Anda.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    <div class="mt-4">{{ $logbooks->links() }}</div>
+    <div class="mt-4">{{ $pengajuans->links() }}</div>
 </div>
 @endsection

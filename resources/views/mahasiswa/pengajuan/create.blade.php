@@ -9,7 +9,22 @@
         @csrf
 
         {{-- ===== Jenis pendaftaran: Individu / Kelompok ===== --}}
-        <div x-data='{ tipe: @json(old("tipe", "individu")), anggota: @json(old("anggota_nim") ?: [""]), maks: {{ $maksAnggota }} }'>
+        @php
+            $anggotaAwal = collect(old('anggota_nim', ['']))
+                ->map(fn ($nim) => ['nim' => (string) $nim, 'nama' => '', 'kampus' => '', 'status' => 'idle', 'pesan' => ''])
+                ->values();
+            if ($anggotaAwal->isEmpty()) {
+                $anggotaAwal = collect([['nim' => '', 'nama' => '', 'kampus' => '', 'status' => 'idle', 'pesan' => '']]);
+            }
+        @endphp
+
+        <div x-data="formKelompok({
+                tipe: @js(old('tipe', 'individu')),
+                anggota: @js($anggotaAwal),
+                maks: {{ $maksAnggota }},
+                urlCek: @js(route('mahasiswa.pengajuan.cek-anggota'))
+            })"
+            x-init="init()">
 
             <div class="form-group">
                 <label class="form-label">Jenis Pendaftaran</label>
@@ -29,31 +44,42 @@
 
             <template x-if="tipe === 'kelompok'">
                 <div class="mb-5 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
-                    <div class="form-group">
-                        <label class="form-label">Nama Kelompok</label>
-                        <input type="text" name="nama_kelompok" value="{{ old('nama_kelompok') }}"
-                               placeholder="" class="form-input">
-                    </div>
+                    <p class="form-label">Anggota Kelompok</p>
 
-                    <p class="form-label">NIM Anggota</p>
+                    <template x-for="(a, i) in anggota" :key="i">
+                        <div class="mb-3">
+                            <div class="flex gap-2">
+                                <input type="text" name="anggota_nim[]" x-model="a.nim"
+                                       @input.debounce.500ms="cekNim(i)"
+                                       @blur="cekNim(i)"
+                                       :placeholder="'NIM anggota ' + (i + 1)" class="form-input"
+                                       autocomplete="off">
+                                <button type="button" class="btn-outline" x-show="anggota.length > 1"
+                                        @click="hapus(i)">Hapus</button>
+                            </div>
 
-                    <template x-for="(nim, i) in anggota" :key="i">
-                        <div class="mb-2 flex gap-2">
-                            <input type="text" name="anggota_nim[]" x-model="anggota[i]"
-                                   :placeholder="'NIM anggota ' + (i + 1)" class="form-input">
-                            <button type="button" class="btn-outline" x-show="anggota.length > 1"
-                                    @click="anggota.splice(i, 1)">Hapus</button>
+                            {{-- Nama anggota muncul otomatis setelah NIM diisi --}}
+                            <input type="text" class="form-input mt-2 bg-gray-100"
+                                   :value="a.status === 'ok' ? a.nama : ''"
+                                   :placeholder="a.status === 'loading' ? 'Mencari...' : 'Nama anggota (otomatis)'"
+                                   readonly tabindex="-1">
+
+                            <p class="mt-1 text-xs text-green-600" x-show="a.status === 'ok'"
+                               x-text="'✓ ' + a.kampus"></p>
+                            <p class="mt-1 text-xs text-red-600" x-show="a.status === 'error'"
+                               x-text="'✕ ' + a.pesan"></p>
                         </div>
                     </template>
 
                     <button type="button" class="btn-outline mt-1 text-sm"
-                            x-show="anggota.length < maks" @click="anggota.push('')">
+                            x-show="anggota.length < maks" @click="tambah()">
                         + Tambah Anggota
                     </button>
 
                     <p class="mt-3 text-xs text-gray-500">
-                        Maksimal {{ $maksAnggota }} anggota selain ketua. Setiap anggota harus sudah memiliki akun SIMM
-                        dan sudah melengkapi profil (NIM). Setiap orang menempati 1 slot kuota.
+                        Maksimal {{ $maksAnggota }} anggota selain ketua. Anggota harus sudah punya akun SIMM,
+                        sudah melengkapi profil (NIM), dan berasal dari kampus yang sama dengan ketua.
+                        Setiap orang menempati 1 slot kuota.
                     </p>
                 </div>
             </template>
@@ -62,7 +88,7 @@
         <div class="form-group">
             <label class="form-label">Bidang Magang</label>
             <select name="bidang_id" id="bidang_id" class="form-select">
-                <option value="">-- Pilih Bidang --</option>
+                <option value="">Pilih Bidang</option>
                 @foreach($bidang as $item)
                     @php
                         $kuotaStatus = ! $item->isRegistrationOpen()
@@ -78,27 +104,19 @@
 
         <div id="status-bidang" class="mb-4 min-h-[1.5rem] text-sm"></div>
 
-        <div class="form-group">
-            <label class="form-label">Nama Perusahaan</label>
-            <input type="text" name="nama_perusahaan" value="{{ old('nama_perusahaan', 'Dinas Komunikasi dan Informatika Magetan') }}" class="form-input">
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Alamat Perusahaan</label>
-            <textarea name="alamat_perusahaan" rows="2" class="form-textarea">{{ old('alamat_perusahaan', 'Jl. Pahlawan No. 1, Magetan, Jawa Timur') }}</textarea>
-        </div>
-
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="form-group">
                 <label class="form-label">Tanggal Mulai</label>
-                <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', $pending['tanggal_mulai'] ?? '') }}" class="form-input">
+                <input type="date" name="tanggal_mulai" id="tanggal_mulai"
+                       value="{{ old('tanggal_mulai', $pending['tanggal_mulai'] ?? '') }}" class="form-input">
             </div>
             <div class="form-group">
                 <label class="form-label">Tanggal Selesai</label>
-                <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai', $pending['tanggal_selesai'] ?? '') }}" class="form-input">
+                <input type="date" name="tanggal_selesai" id="tanggal_selesai"
+                       min="{{ old('tanggal_mulai', $pending['tanggal_mulai'] ?? '') }}"
+                       value="{{ old('tanggal_selesai', $pending['tanggal_selesai'] ?? '') }}" class="form-input">
             </div>
         </div>
-
         <div class="form-group">
             <label class="form-label">Upload File KHS (PDF, maks 2MB)</label>
             <input type="file" name="file_khs" accept="application/pdf" class="form-input">
@@ -117,6 +135,70 @@
 </div>
 
 <script>
+    // Komponen Alpine untuk form kelompok
+    function formKelompok(cfg) {
+        return {
+            tipe: cfg.tipe,
+            anggota: cfg.anggota,
+            maks: cfg.maks,
+            urlCek: cfg.urlCek,
+
+            init() {
+                // Isi ulang nama anggota jika halaman kembali dengan old input (validasi gagal)
+                this.anggota.forEach((a, i) => { if (a.nim) this.cekNim(i); });
+            },
+
+            tambah() {
+                if (this.anggota.length < this.maks) {
+                    this.anggota.push({ nim: '', nama: '', kampus: '', status: 'idle', pesan: '' });
+                }
+            },
+
+            hapus(i) {
+                this.anggota.splice(i, 1);
+            },
+
+            async cekNim(i) {
+                const a = this.anggota[i];
+                if (!a) return;
+
+                const nim = (a.nim || '').trim();
+                if (nim === '') {
+                    a.status = 'idle'; a.nama = ''; a.kampus = ''; a.pesan = '';
+                    return;
+                }
+
+                // NIM ganda di antara anggota
+                const dobel = this.anggota.some((x, idx) => idx !== i && (x.nim || '').trim() === nim);
+                if (dobel) {
+                    a.status = 'error'; a.nama = ''; a.kampus = ''; a.pesan = 'NIM ini sudah dimasukkan di anggota lain.';
+                    return;
+                }
+
+                a.status = 'loading';
+                try {
+                    const res = await fetch(this.urlCek + '?nim=' + encodeURIComponent(nim), {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin',
+                    });
+                    const data = await res.json();
+
+                    // abaikan hasil lama jika NIM sudah berubah saat menunggu respon
+                    if ((this.anggota[i]?.nim || '').trim() !== nim) return;
+
+                    if (data.found) {
+                        a.status = 'ok'; a.nama = data.nama; a.kampus = data.kampus; a.pesan = '';
+                    } else {
+                        a.status = 'error'; a.nama = ''; a.kampus = ''; a.pesan = data.message || 'NIM tidak valid.';
+                    }
+                } catch (e) {
+                    a.status = 'error'; a.nama = ''; a.kampus = ''; a.pesan = 'Gagal memeriksa NIM. Coba lagi.';
+                }
+            },
+        };
+    }
+
+    // Status kuota bidang (kode asli, tidak diubah)
     document.addEventListener('DOMContentLoaded', function () {
         const select = document.getElementById('bidang_id');
         const statusBox = document.getElementById('status-bidang');

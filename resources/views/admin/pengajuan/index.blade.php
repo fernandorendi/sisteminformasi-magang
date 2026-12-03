@@ -17,7 +17,6 @@
                     <th class="table-th">NIM</th>
                     <th class="table-th">Jenis</th>
                     <th class="table-th">Bidang</th>
-                    <th class="table-th">Perusahaan</th>
                     <th class="table-th">Periode</th>
                     <th class="table-th">Status</th>
                     <th class="table-th text-right">Aksi</th>
@@ -40,13 +39,12 @@
                         <td class="table-td">
                             @if($item->isKelompok())
                                 <span class="badge-blue">Kelompok</span>
-                                <p class="mt-1 text-xs text-gray-400">{{ $item->kelompok->nama_kelompok }}</p>
+                                <p class="mt-1 text-xs text-gray-400">{{ $item->kelompok->pengajuans->count() }} orang</p>
                             @else
                                 <span class="badge-gray">Individu</span>
                             @endif
                         </td>
                         <td class="table-td">{{ $item->bidang->nama_bidang ?? '-' }}</td>
-                        <td class="table-td">{{ $item->nama_perusahaan }}</td>
                         <td class="table-td whitespace-nowrap text-gray-500">
                             {{ \Carbon\Carbon::parse($item->tanggal_mulai)->translatedFormat('d F Y') }}
                             s/d
@@ -62,7 +60,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="9" class="table-empty">Belum ada pengajuan magang.</td></tr>
+                    <tr><td colspan="8" class="table-empty">Belum ada pengajuan magang.</td></tr>
                 @endforelse
             </tbody>
         </table>

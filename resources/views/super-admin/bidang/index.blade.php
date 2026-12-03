@@ -11,7 +11,7 @@
             </svg>
             <input type="text" x-model="q" placeholder="Pencarian" class="search-input">
         </div>
-        <a href="{{ route('super-admin.bidang.create') }}" class="btn-add">
+        <a href="{{ route($prefix . '.bidang.create') }}" class="btn-add">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
@@ -54,9 +54,9 @@
                         </td>
                         <td class="table-td">
                             <div class="flex justify-end gap-2">
-                                <a href="{{ route('super-admin.bidang.show', $item) }}" class="btn-action">Detail</a>
-                                <a href="{{ route('super-admin.bidang.edit', $item) }}" class="btn-action">Edit</a>
-                                <form action="{{ route('super-admin.bidang.destroy', $item) }}" method="POST"
+                                <a href="{{ route($prefix . '.bidang.show', $item) }}" class="btn-action">Detail</a>
+                                <a href="{{ route($prefix . '.bidang.edit', $item) }}" class="btn-action">Edit</a>
+                                <form action="{{ route($prefix . '.bidang.destroy', $item) }}" method="POST"
                                       class="delete-form inline" data-item="bidang &quot;{{ $item->nama_bidang }}&quot;">
                                     @csrf
                                     @method('DELETE')

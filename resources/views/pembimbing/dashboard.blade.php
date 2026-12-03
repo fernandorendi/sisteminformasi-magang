@@ -25,6 +25,10 @@
             <p class="stat-label">Total Logbook</p>
             <h4 class="stat-value">{{ $totalLogbook }}</h4>
         </div>
+        <a href="{{ route('pembimbing.logbook.index', ['status' => 'menunggu']) }}" class="card block hover:bg-gray-50">
+            <p class="stat-label">Logbook Menunggu Verifikasi</p>
+            <h4 class="stat-value text-yellow-600">{{ $logbookMenunggu }}</h4>
+        </a>
         <div class="card">
             <p class="stat-label">Laporan Menunggu Tinjauan</p>
             <h4 class="stat-value text-yellow-600">{{ $laporanMenunggu }}</h4>

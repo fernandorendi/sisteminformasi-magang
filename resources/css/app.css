@@ -184,3 +184,14 @@
   }
   .auth-checkbox { @apply flex items-center gap-2 text-sm text-gray-600; }
   .auth-link { @apply text-blue-600 hover:underline; }
+
+    /* ===== Page Header (judul + tombol aksi) ===== */
+  .page-header { @apply flex items-center justify-between gap-4 mb-5 flex-wrap; }
+  .page-header h1 { @apply mb-0; }
+  .btn svg { @apply w-4 h-4 shrink-0; }
+
+  /* ===== Empty State ===== */
+  .empty-state { @apply text-center py-12 px-6; }
+  .empty-state-icon { @apply w-16 h-16 rounded-full bg-accent-light text-accent flex items-center justify-center mx-auto mb-4; }
+  .empty-state-icon svg { @apply w-8 h-8; }
+  .empty-state p { @apply text-gray-500 text-sm max-w-[420px] mx-auto mb-6; }

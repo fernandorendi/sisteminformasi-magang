@@ -6,14 +6,12 @@
 @if($pengajuanBelumLapor->isNotEmpty())
 <div class="card mb-6">
     <h2 class="page-title">Buat Laporan Baru</h2>
-    <p class="mb-4 text-sm text-gray-500">Pilih pengajuan magang yang ingin Anda buatkan laporannya:</p>
 
     <div class="table-wrap">
         <table class="table-base">
             <thead>
                 <tr class="table-head-row">
                     <th class="table-th">Bidang</th>
-                    <th class="table-th">Perusahaan</th>
                     <th class="table-th">Status</th>
                     <th class="table-th text-right">Aksi</th>
                 </tr>
@@ -25,7 +23,6 @@
                 @foreach($pengajuanBelumLapor as $item)
                     <tr class="table-row">
                         <td class="table-td">{{ $item->bidang->nama_bidang ?? '-' }}</td>
-                        <td class="table-td">{{ $item->nama_perusahaan }}</td>
                         <td class="table-td">
                             <span class="{{ $statusBadge[$item->status] ?? 'badge-gray' }}">{{ ucfirst($item->status) }}</span>
                         </td>

@@ -10,7 +10,8 @@
             <th>Jenis Pendaftaran</th>
             <td>
                 @if($pengajuan->isKelompok())
-                    Kelompok "{{ $pengajuan->kelompok->nama_kelompok }}" ({{ $pengajuan->kelompok->pengajuans->count() }} orang)
+                    Kelompok{{ $pengajuan->kelompok->nama_kelompok ? ' ' . $pengajuan->kelompok->nama_kelompok : ' (belum diberi nama)' }}
+                    ({{ $pengajuan->kelompok->pengajuans->count() }} orang)
                 @else
                     Individu
                 @endif
@@ -21,7 +22,7 @@
         <tr><th>Program Studi</th><td>{{ $pengajuan->mahasiswa->prodi ?? '-' }}</td></tr>
         <tr><th>Kampus</th><td>{{ $pengajuan->mahasiswa->kampus->nama_kampus ?? '-' }}</td></tr>
         <tr><th>Bidang Magang</th><td>{{ $pengajuan->bidang->nama_bidang ?? '-' }}</td></tr>
-        <tr><th>Nama Perusahaan</th><td>{{ $pengajuan->nama_perusahaan }}</td></tr>
+        <tr><th>Pembimbing</th><td>{{ $pengajuan->pembimbing->name ?? 'Belum ditentukan' }}</td></tr>
         <tr><th>Alamat Perusahaan</th><td>{{ $pengajuan->alamat_perusahaan ?? '-' }}</td></tr>
         <tr>
             <th>Periode Magang</th>
@@ -98,6 +99,32 @@
         </div>
     @endif
 </div>
+
+{{-- ===== Nama Kelompok (diisi admin) ===== --}}
+@if($pengajuan->isKelompok())
+<div class="card max-w-2xl mb-6">
+    <h3 class="section-title mt-0">Nama Kelompok</h3>
+
+    <form action="{{ route('admin.pengajuan.update-nama-kelompok', $pengajuan) }}" method="POST">
+        @csrf
+        @method('PUT')
+
+        <div class="form-group">
+            <label class="form-label">Nama Kelompok</label>
+            <input type="text" name="nama_kelompok"
+                   value="{{ old('nama_kelompok', $pengajuan->kelompok->nama_kelompok) }}"
+                   class="form-input" maxlength="100" placeholder="Contoh: Kelompok 1 - Tim Web">
+            @error('nama_kelompok')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Simpan Nama Kelompok</button>
+        </div>
+    </form>
+</div>
+@endif
 
 <div class="card max-w-2xl">
     <h3 class="section-title mt-0">Update Status Pengajuan</h3>

@@ -17,8 +17,8 @@
     </table>
 
     <div class="form-actions">
-        <a href="{{ route('super-admin.bidang.edit', $bidang) }}" class="btn-primary">Edit</a>
-        <a href="{{ route('super-admin.bidang.index') }}" class="btn-outline">Kembali</a>
+        <a href="{{ route($prefix . '.bidang.edit', $bidang) }}" class="btn-primary">Edit</a>
+        <a href="{{ route($prefix . '.bidang.index') }}" class="btn-outline">Kembali</a>
     </div>
 </div>
 

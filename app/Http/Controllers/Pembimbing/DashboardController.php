@@ -20,28 +20,35 @@ class DashboardController extends Controller
                 'bidang' => null,
                 'totalMahasiswa' => 0,
                 'totalLogbook' => 0,
+                'logbookMenunggu' => 0,
                 'laporanMenunggu' => 0,
                 'laporanDisetujui' => 0,
             ]);
         }
 
-        $milikBidang = fn ($q) => $q->where('bidang_id', $bidang->id);
+        // Hanya mahasiswa yang ditetapkan admin kepada pembimbing ini
+        $milikSaya = fn ($q) => $q->where('pembimbing_id', Auth::id());
 
-        $totalMahasiswa = Pengajuan::where('bidang_id', $bidang->id)
+        // Hanya mahasiswa yang sudah disetujui pembimbing
+        $totalMahasiswa = Pengajuan::where('pembimbing_id', Auth::id())
+            ->where('persetujuan_pembimbing', 'disetujui')
             ->whereIn('status', ['diterima', 'selesai'])
             ->distinct()
             ->count('mahasiswa_id');
 
-        $totalLogbook = Logbook::whereHas('pengajuan', $milikBidang)->count();
+        $totalLogbook = Logbook::whereHas('pengajuan', $milikSaya)->count();
 
-        $laporanMenunggu = LaporanMagang::whereHas('pengajuan', $milikBidang)
+        $logbookMenunggu = Logbook::whereHas('pengajuan', $milikSaya)
+            ->where('status', Logbook::STATUS_MENUNGGU)->count();
+
+        $laporanMenunggu = LaporanMagang::whereHas('pengajuan', $milikSaya)
             ->where('status', 'diajukan')->count();
 
-        $laporanDisetujui = LaporanMagang::whereHas('pengajuan', $milikBidang)
+        $laporanDisetujui = LaporanMagang::whereHas('pengajuan', $milikSaya)
             ->where('status', 'disetujui')->count();
 
         return view('pembimbing.dashboard', compact(
-            'bidang', 'totalMahasiswa', 'totalLogbook', 'laporanMenunggu', 'laporanDisetujui'
+            'bidang', 'totalMahasiswa', 'totalLogbook', 'logbookMenunggu', 'laporanMenunggu', 'laporanDisetujui'
         ));
     }
 }

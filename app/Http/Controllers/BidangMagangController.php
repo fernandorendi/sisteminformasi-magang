@@ -13,7 +13,7 @@ class BidangMagangController extends Controller
     public function apply(Request $request, Bidang $bidang): RedirectResponse
     {
         $validated = $request->validate([
-            'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
+            'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
         ]);
 
@@ -52,7 +52,7 @@ class BidangMagangController extends Controller
         abort_unless($bidang->isRegistrationOpen(), 404);
 
         $request->validate([
-            'tanggal_mulai' => ['nullable', 'date', 'after_or_equal:today', 'required_with:tanggal_selesai'],
+            'tanggal_mulai' => ['nullable', 'date', 'required_with:tanggal_selesai'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai', 'required_with:tanggal_mulai'],
         ]);
 

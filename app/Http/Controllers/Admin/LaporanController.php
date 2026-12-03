@@ -22,10 +22,9 @@ class LaporanController extends Controller
             $keyword = $request->search;
 
             $query->where(function ($q) use ($keyword) {
-                $q->where('nama_perusahaan', 'like', '%' . $keyword . '%')
-                    ->orWhereHas('mahasiswa.user', function ($sub) use ($keyword) {
-                        $sub->where('name', 'like', '%' . $keyword . '%');
-                    })
+                $q->whereHas('mahasiswa.user', function ($sub) use ($keyword) {
+                    $sub->where('name', 'like', '%' . $keyword . '%');
+                })
                     ->orWhereHas('mahasiswa', function ($sub) use ($keyword) {
                         $sub->where('nim', 'like', '%' . $keyword . '%');
                     })

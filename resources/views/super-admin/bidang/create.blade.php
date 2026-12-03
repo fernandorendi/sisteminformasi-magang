@@ -6,7 +6,7 @@
 <div class="card max-w-2xl">
     <h2 class="page-title">Tambah Bidang Magang</h2>
 
-    <form action="{{ route('super-admin.bidang.store') }}" method="POST">
+    <form action="{{ route($prefix . '.bidang.store') }}" method="POST">
         @csrf
 
         <div class="form-group">
@@ -36,7 +36,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn-primary">Simpan</button>
-            <a href="{{ route('super-admin.bidang.index') }}" class="btn-outline">Batal</a>
+            <a href="{{ route($prefix . '.bidang.index') }}" class="btn-outline">Batal</a>
         </div>
     </form>
 </div>

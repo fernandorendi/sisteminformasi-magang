@@ -10,7 +10,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin dummy
         User::create([
             'name' => 'Administrator SIMM',
             'email' => 'admin@simm.test',
@@ -23,6 +22,7 @@ class DatabaseSeeder extends Seeder
             KampusSeeder::class,
             MahasiswaSeeder::class,
             BidangSeeder::class,
+            SeksiSeeder::class,
         ]);
     }
 }

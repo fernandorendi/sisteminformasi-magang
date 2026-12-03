@@ -4,7 +4,7 @@ console.log('SIMM script.js loaded');
 document.addEventListener('DOMContentLoaded', function () {
 
     // ==========================================================
-    // Toggle panel filter pada halaman Laporan
+    // Toggle panel filter (semua halaman yang memakai kotak pencarian + filter)
     // ==========================================================
     const toggleBtn = document.getElementById('filterToggleBtn');
     const panel = document.getElementById('filterPanel');
@@ -17,14 +17,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         document.addEventListener('click', function (e) {
-            if (!panel.contains(e.target) && e.target !== toggleBtn) {
+            if (!panel.contains(e.target) && !toggleBtn.contains(e.target)) {
                 panel.classList.remove('is-open');
                 toggleBtn.classList.remove('is-active');
             }
         });
 
-        const params = new URLSearchParams(window.location.search);
-        if (params.get('bulan') || params.get('tahun') || params.get('kampus_id') || params.getAll('status[]').length) {
+        // Buka otomatis jika ada filter yang sedang aktif (select terisi / checkbox tercentang)
+        const adaFilterAktif = Array.from(panel.querySelectorAll('select, input[type="checkbox"]'))
+            .some(function (el) {
+                return el.type === 'checkbox' ? el.checked : el.value !== '';
+            });
+
+        if (adaFilterAktif) {
             panel.classList.add('is-open');
             toggleBtn.classList.add('is-active');
         }

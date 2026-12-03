@@ -3,6 +3,10 @@
 @section('title', 'Edit Pengajuan Magang SIMM')
 
 @section('content')
+@php
+    $mulaiLama = \Carbon\Carbon::parse($pengajuan->tanggal_mulai)->toDateString();
+@endphp
+
 <div class="card max-w-2xl">
     <h2 class="page-title">Edit Pengajuan Magang</h2>
 
@@ -10,28 +14,19 @@
         @csrf
         @method('PUT')
 
-        <div class="form-group">
-            <label class="form-label">Nama Perusahaan</label>
-            <input type="text" name="nama_perusahaan" value="{{ old('nama_perusahaan', $pengajuan->nama_perusahaan) }}" class="form-input">
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Alamat Perusahaan</label>
-            <textarea name="alamat_perusahaan" rows="2" class="form-textarea">{{ old('alamat_perusahaan', $pengajuan->alamat_perusahaan) }}</textarea>
-        </div>
-
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="form-group">
                 <label class="form-label">Tanggal Mulai</label>
-                <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', $pengajuan->tanggal_mulai) }}" class="form-input">
+                <input type="date" name="tanggal_mulai" id="tanggal_mulai"
+                       value="{{ old('tanggal_mulai', $mulaiLama) }}" class="form-input">
             </div>
             <div class="form-group">
                 <label class="form-label">Tanggal Selesai</label>
-                <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai', $pengajuan->tanggal_selesai) }}" class="form-input">
+                <input type="date" name="tanggal_selesai" id="tanggal_selesai"
+                       min="{{ old('tanggal_mulai', $mulaiLama) }}"
+                       value="{{ old('tanggal_selesai', $pengajuan->tanggal_selesai) }}" class="form-input">
             </div>
         </div>
-
-        <p class="mb-4 text-xs italic text-gray-500">Catatan: Untuk mengganti file KHS/Surat Pengajuan, hubungi admin. Form ini hanya mengubah data teks.</p>
 
         <div class="form-actions">
             <button type="submit" class="btn-primary">Update Pengajuan</button>
@@ -39,4 +34,23 @@
         </div>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tglMulai = document.getElementById('tanggal_mulai');
+        const tglSelesai = document.getElementById('tanggal_selesai');
+
+        const syncTanggal = function () {
+            const batas = tglMulai.value || tglMulai.min;
+            tglSelesai.min = batas;
+
+            if (tglSelesai.value && tglSelesai.value < batas) {
+                tglSelesai.value = '';
+            }
+        };
+
+        tglMulai.addEventListener('change', syncTanggal);
+        syncTanggal();
+    });
+</script>
 @endsection
